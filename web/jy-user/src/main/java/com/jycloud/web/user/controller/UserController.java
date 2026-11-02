@@ -16,6 +16,7 @@ import com.jycloud.service.user.assemble.UserMenuAssembleService;
 import com.jycloud.service.user.service.UserService;
 import com.jycloud.tool.common.api.ServerResponse;
 import com.jycloud.tool.common.base.ValidationGroups;
+import com.jycloud.tool.common.constant.ServiceConstant;
 import com.jycloud.tool.common.context.UserContext;
 import com.jycloud.tool.common.util.DtoEntityUtil;
 import com.jycloud.tool.common.util.IpUtil;
@@ -40,8 +41,8 @@ import java.util.List;
 @Validated
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/system/user")
-@Tag(name = "用户管理", description = "用户相关接口")
+@RequestMapping(ServiceConstant.SYSTEM_PATH_PREFIX + "/user")
+@Tag(name = "[系统接口]-用户管理", description = "用户相关接口")
 public class UserController {
 
     private final UserService userService;

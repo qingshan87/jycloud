@@ -29,6 +29,12 @@ spring:
                 - Path=/jy-ucenter/**
               filters:
                 - StripPrefix=1
+            - id: jy-mcp
+              uri: lb://jy-mcp
+              predicates:
+                - Path=/jy-mcp/**
+              filters:
+                - StripPrefix=1
 
 logging:
   level:
@@ -45,6 +51,14 @@ sys:
       - /jy-user/system/auth/register
       - /error
       - /favicon.ico
+  mcp:
+    auth:
+      enabled: true
+      path-patterns:
+        - /jy-mcp/mcp
+        - /jy-mcp/mcp/**
+      service-url: http://jy-mcp
+      timeout: 3s
 
 # ✅ Knife4j 聚合配置
 knife4j:

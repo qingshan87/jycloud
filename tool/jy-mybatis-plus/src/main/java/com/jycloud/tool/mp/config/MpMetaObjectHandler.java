@@ -1,6 +1,7 @@
 package com.jycloud.tool.mp.config;
 
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
+import com.jycloud.tool.common.base.BaseEntity;
 import com.jycloud.tool.common.context.UserContext;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -34,6 +35,12 @@ public class MpMetaObjectHandler implements MetaObjectHandler {
         this.setFieldValByName("createTime", date, metaObject);
         this.setFieldValByName("updateTime", date, metaObject);
         this.setFieldValByName("updateUid", 0l, metaObject);
+
+        // delete_time 使用非空哨兵值参与逻辑删除唯一索引，不能被 INSERT 显式写成 NULL。
+        Object deleteTime = this.getFieldValByName("deleteTime", metaObject);
+        if (deleteTime == null) {
+            this.setFieldValByName("deleteTime", BaseEntity.NOT_DELETED_TIME, metaObject);
+        }
     }
 
     @Override

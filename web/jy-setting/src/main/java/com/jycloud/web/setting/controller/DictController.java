@@ -36,15 +36,15 @@ import java.util.List;
 @Validated
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/system/dict")
-@Tag(name = "字典管理", description = "字典类型与字典项相关接口")
+@RequestMapping(ServiceConstant.SYSTEM_PATH_PREFIX + "/dict")
+@Tag(name = "[系统接口]-字典管理", description = "字典类型与字典项相关接口")
 public class DictController {
 
     private static final String PERM_PREFIX = ServiceConstant.SETTING_NAME + ":dict:";
 
     private final DictService dictService;
 
-    @Operation(summary = "新增字典类型/字典项")
+    @Operation(summary = "新增字典类型/字典项", description = PERM_PREFIX + "create")
     @PostMapping("/create")
     @RequirePermission(PERM_PREFIX + "create")
     public ServerResponse<DictVO> create(@Validated(ValidationGroups.Insert.class) @RequestBody DictDTO dto) {
@@ -53,7 +53,7 @@ public class DictController {
         return ServerResponse.successData(DtoEntityUtil.trans(result, DictVO.class));
     }
 
-    @Operation(summary = "修改字典类型/字典项")
+    @Operation(summary = "修改字典类型/字典项", description = PERM_PREFIX + "update")
     @PostMapping("/update")
     @RequirePermission(PERM_PREFIX + "update")
     public ServerResponse<DictVO> update(@Validated(ValidationGroups.Update.class) @RequestBody DictDTO dto) {
@@ -88,7 +88,7 @@ public class DictController {
         return ServerResponse.successData(vo);
     }
 
-    @Operation(summary = "删除字典(级联删除子字典项)")
+    @Operation(summary = "删除字典(级联删除子字典项)", description = PERM_PREFIX + "delete")
     @PostMapping("/delete/{dictId}")
     @RequirePermission(PERM_PREFIX + "delete")
     public ServerResponse<Void> delete(@PathVariable Long dictId) {

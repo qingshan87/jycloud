@@ -28,15 +28,15 @@ import java.util.List;
 @Validated
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/system/menu")
-@Tag(name = "菜单管理", description = "应用菜单与按钮相关接口")
+@RequestMapping(ServiceConstant.SYSTEM_PATH_PREFIX + "/menu")
+@Tag(name = "[系统接口]-菜单管理", description = "应用菜单与按钮相关接口")
 public class MenuController {
 
     private static final String PERM_PREFIX = ServiceConstant.SETTING_NAME + ":menu:";
 
     private final MenuService menuService;
 
-    @Operation(summary = "新增菜单/按钮")
+    @Operation(summary = "新增菜单/按钮", description = PERM_PREFIX + "create")
     @PostMapping("/create")
     @RequirePermission(PERM_PREFIX + "create")
     public ServerResponse<MenuVO> create(@Validated(ValidationGroups.Insert.class) @RequestBody MenuDTO dto) {
@@ -45,7 +45,7 @@ public class MenuController {
         return ServerResponse.successData(DtoEntityUtil.trans(result, MenuVO.class));
     }
 
-    @Operation(summary = "修改菜单/按钮")
+    @Operation(summary = "修改菜单/按钮", description = PERM_PREFIX + "update")
     @PostMapping("/update")
     @RequirePermission(PERM_PREFIX + "update")
     public ServerResponse<MenuVO> update(@Validated(ValidationGroups.Update.class) @RequestBody MenuDTO dto) {
@@ -70,7 +70,7 @@ public class MenuController {
         return ServerResponse.successData(menuService.listMenuTree(clientId));
     }
 
-    @Operation(summary = "删除菜单/按钮")
+    @Operation(summary = "删除菜单/按钮", description = PERM_PREFIX + "delete")
     @PostMapping("/delete/{menuId}")
     @RequirePermission(PERM_PREFIX + "delete")
     public ServerResponse<Void> delete(@PathVariable Long menuId) {

@@ -30,15 +30,15 @@ import java.util.List;
 @Validated
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/system/user")
-@Tag(name = "用户管理", description = "用户相关接口")
+@RequestMapping(ServiceConstant.SYSTEM_PATH_PREFIX + "/user")
+@Tag(name = "[系统接口]-用户管理", description = "用户相关接口")
 public class UserController {
 
     private static final String PERM_PREFIX = ServiceConstant.SETTING_NAME + ":user:";
 
     private final UserService userService;
 
-    @Operation(summary = "新增用户")
+    @Operation(summary = "新增用户", description = PERM_PREFIX + "create")
     @Log("新增用户")
     @PostMapping("/create")
     @RequirePermission(PERM_PREFIX + "create")
@@ -51,7 +51,7 @@ public class UserController {
         return ServerResponse.successData(vo);
     }
 
-    @Operation(summary = "修改用户")
+    @Operation(summary = "修改用户", description = PERM_PREFIX + "update")
     @Log("修改用户")
     @PostMapping("/update")
     @RequirePermission(PERM_PREFIX + "update")
@@ -93,7 +93,7 @@ public class UserController {
         return ServerResponse.successData(userService.listInviteUsers(dto));
     }
 
-    @Operation(summary = "删除用户")
+    @Operation(summary = "删除用户", description = PERM_PREFIX + "delete")
     @Log("删除用户")
     @PostMapping("/delete/{userId}")
     @RequirePermission(PERM_PREFIX + "delete")
@@ -102,7 +102,7 @@ public class UserController {
         return ServerResponse.successMsg("删除成功");
     }
 
-    @Operation(summary = "重置密码")
+    @Operation(summary = "重置密码", description = PERM_PREFIX + "resetPassword")
     @Log("重置用户密码")
     @PostMapping("/password/reset")
     @RequirePermission(PERM_PREFIX + "resetPassword")

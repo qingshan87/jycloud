@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jycloud.service.mcp.repository.mapper.McpCallLogMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.jycloud.api.mcp.entity.McpCallLog">
+        <id column="id" property="id" />
+        <result column="request_id" property="requestId" />
+        <result column="user_id" property="userId" />
+        <result column="user_name" property="userName" />
+        <result column="tenant_id" property="tenantId" />
+        <result column="tool_id" property="toolId" />
+        <result column="tool_code" property="toolCode" />
+        <result column="tool_name" property="toolName" />
+        <result column="api_key_id" property="apiKeyId" />
+        <result column="client_name" property="clientName" />
+        <result column="user_agent" property="userAgent" />
+        <result column="args_summary" property="argsSummary" />
+        <result column="decision" property="decision" />
+        <result column="deny_reason" property="denyReason" />
+        <result column="http_status" property="httpStatus" />
+        <result column="error_code" property="errorCode" />
+        <result column="error_message" property="errorMessage" />
+        <result column="response_summary" property="responseSummary" />
+        <result column="response_size_bytes" property="responseSizeBytes" />
+        <result column="response_hash" property="responseHash" />
+        <result column="duration_ms" property="durationMs" />
+        <result column="create_time" property="createTime" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, request_id, user_id, user_name, tenant_id, tool_id, tool_code, tool_name,
+        api_key_id, client_name, user_agent, args_summary, decision, deny_reason,
+        http_status, error_code, error_message, response_summary, response_size_bytes,
+        response_hash, duration_ms, create_time
+    </sql>
+
+</mapper>

@@ -28,15 +28,15 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/system/user-tenant")
-@Tag(name = "用户租户管理", description = "用户租户关联相关接口")
+@RequestMapping(ServiceConstant.SYSTEM_PATH_PREFIX + "/user-tenant")
+@Tag(name = "[系统接口]-用户租户管理", description = "用户租户关联相关接口")
 public class UserTenantController {
 
     private static final String PERM_PREFIX = ServiceConstant.SETTING_NAME + ":user-tenant:";
 
     private final UserTenantService userTenantService;
 
-    @Operation(summary = "将用户移出当前租户")
+    @Operation(summary = "将用户移出当前租户", description = PERM_PREFIX + "remove")
     @PostMapping("/remove")
     @RequirePermission(PERM_PREFIX + "remove")
     public ServerResponse<Void> remove(@RequestParam Long userId, @RequestParam String tenantId) {
@@ -44,7 +44,7 @@ public class UserTenantController {
         return ServerResponse.successMsg("移除成功");
     }
 
-    @Operation(summary = "邀请用户加入当前租户")
+    @Operation(summary = "邀请用户加入当前租户", description = PERM_PREFIX + "bind")
     @PostMapping("/bind")
     @RequirePermission(PERM_PREFIX + "bind")
     public ServerResponse<Void> bind(@RequestParam Long userId,@RequestParam String tenantId) {

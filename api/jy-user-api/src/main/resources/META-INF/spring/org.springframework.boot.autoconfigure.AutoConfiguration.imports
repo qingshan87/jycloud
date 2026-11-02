@@ -1,1 +1,2 @@
-com.jycloud.api.user.config.UserAuthorityClientAutoConfiguration
+com.jycloud.api.user.config.UserClientAutoConfiguration
+com.jycloud.api.user.config.TableFieldHandlerAutoConfiguration

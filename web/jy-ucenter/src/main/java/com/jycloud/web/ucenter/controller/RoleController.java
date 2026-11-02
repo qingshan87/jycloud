@@ -30,15 +30,15 @@ import java.util.List;
 @Validated
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/system/role")
-@Tag(name = "角色管理", description = "角色相关接口")
+@RequestMapping(ServiceConstant.SYSTEM_PATH_PREFIX + "/role")
+@Tag(name = "[系统接口]-角色管理", description = "角色相关接口")
 public class RoleController {
 
     private static final String PERM_PREFIX = ServiceConstant.UCENTER_NAME + ":role:";
 
     private final RoleService roleService;
 
-    @Operation(summary = "新增角色")
+    @Operation(summary = "新增角色", description = PERM_PREFIX + "create")
     @PostMapping("/create")
     @RequirePermission(PERM_PREFIX + "create")
     public ServerResponse<Void> create(@Validated(ValidationGroups.Insert.class) @RequestBody RoleDTO dto) {
@@ -46,7 +46,7 @@ public class RoleController {
         return ServerResponse.successMsg("创建成功");
     }
 
-    @Operation(summary = "修改角色")
+    @Operation(summary = "修改角色", description = PERM_PREFIX + "update")
     @PostMapping("/update")
     @RequirePermission(PERM_PREFIX + "update")
     public ServerResponse<Void> update(@Validated(ValidationGroups.Update.class) @RequestBody RoleDTO dto) {
@@ -76,7 +76,7 @@ public class RoleController {
         return ServerResponse.successData(roleService.detail(roleId));
     }
 
-    @Operation(summary = "删除角色")
+    @Operation(summary = "删除角色", description = PERM_PREFIX + "delete")
     @PostMapping("/delete/{roleId}")
     @RequirePermission(PERM_PREFIX + "delete")
     public ServerResponse<Void> delete(@PathVariable Long roleId) {

@@ -38,15 +38,15 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/system/tenant")
-@Tag(name = "租户管理", description = "租户相关接口")
+@RequestMapping(ServiceConstant.SYSTEM_PATH_PREFIX + "/tenant")
+@Tag(name = "[系统接口]-租户管理", description = "租户相关接口")
 public class TenantController {
 
     private static final String PERM_PREFIX = ServiceConstant.SETTING_NAME + ":tenant:";
 
     private final TenantService tenantService;
 
-    @Operation(summary = "新增租户")
+    @Operation(summary = "新增租户", description = PERM_PREFIX + "create")
     @Log("新增租户")
     @PostMapping("/create")
     @RequirePermission(PERM_PREFIX + "create")
@@ -57,7 +57,7 @@ public class TenantController {
         return ServerResponse.successData(vo);
     }
 
-    @Operation(summary = "修改租户")
+    @Operation(summary = "修改租户", description = PERM_PREFIX + "update")
     @Log("修改租户")
     @PostMapping("/update")
     @RequirePermission(PERM_PREFIX + "update")
@@ -86,7 +86,7 @@ public class TenantController {
         return ServerResponse.successData(page);
     }
 
-    @Operation(summary = "删除租户")
+    @Operation(summary = "删除租户", description = PERM_PREFIX + "delete")
     @Log("删除租户")
     @PostMapping("/delete/{id}")
     @RequirePermission(PERM_PREFIX + "delete")

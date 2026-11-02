@@ -15,6 +15,7 @@
         <module>jy-log-client</module>
         <module>jy-user-api</module>
         <module>jy-user-permission</module>
+        <module>jy-mcp-api</module>
     </modules>
 
 </project>

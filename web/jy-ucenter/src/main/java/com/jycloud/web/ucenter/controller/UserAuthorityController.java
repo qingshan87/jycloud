@@ -32,15 +32,15 @@ import java.util.Set;
 @Validated
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/system/user-authority")
-@Tag(name = "用户角色/资源管理", description = "用户角色与资源绑定相关接口")
+@RequestMapping(ServiceConstant.SYSTEM_PATH_PREFIX + "/user-authority")
+@Tag(name = "[系统接口]-用户角色/资源管理", description = "用户角色与资源绑定相关接口")
 public class UserAuthorityController {
 
     private static final String PERM_PREFIX = ServiceConstant.UCENTER_NAME + ":user-authority:";
 
     private final UserAuthorityService userAuthorityService;
 
-    @Operation(summary = "设置用户角色")
+    @Operation(summary = "设置用户角色", description = PERM_PREFIX + "set")
     @PostMapping("/set-role")
     @RequirePermission(PERM_PREFIX + "set")
     public ServerResponse<Void> setRole(@Validated @RequestBody UserAuthorityDTO dto) {
@@ -65,7 +65,7 @@ public class UserAuthorityController {
         return ServerResponse.successData(roleIds);
     }
 
-    @Operation(summary = "设置用户资源（菜单）")
+    @Operation(summary = "设置用户资源（菜单）", description = PERM_PREFIX + "set")
     @PostMapping("/set-menu")
     @RequirePermission(PERM_PREFIX + "set")
     public ServerResponse<Void> setMenu(@Validated @RequestBody UserAuthorityDTO dto) {

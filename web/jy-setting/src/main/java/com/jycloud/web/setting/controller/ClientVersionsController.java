@@ -1,5 +1,6 @@
 package com.jycloud.web.setting.controller;
 
+import com.jycloud.tool.common.constant.ServiceConstant;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -12,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
  * @since 2026-07-24
  */
 @RestController
-@RequestMapping("/client-versions")
+@RequestMapping(ServiceConstant.SYSTEM_PATH_PREFIX + "/client-versions")
 public class ClientVersionsController {
 
 }

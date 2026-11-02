@@ -35,15 +35,15 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/system/client")
-@Tag(name = "业务系统管理", description = "业务系统相关接口")
+@RequestMapping(ServiceConstant.SYSTEM_PATH_PREFIX + "/client")
+@Tag(name = "[系统接口]-业务系统管理", description = "业务系统相关接口")
 public class ClientController {
 
     private static final String PERM_PREFIX = ServiceConstant.SETTING_NAME + ":client:";
 
     private final ClientService clientService;
 
-    @Operation(summary = "新增业务系统")
+    @Operation(summary = "新增业务系统", description = PERM_PREFIX + "create")
     @Log("新增业务系统")
     @PostMapping("/create")
     @RequirePermission(PERM_PREFIX + "create")
@@ -54,7 +54,7 @@ public class ClientController {
         return ServerResponse.successData(vo);
     }
 
-    @Operation(summary = "修改业务系统")
+    @Operation(summary = "修改业务系统", description = PERM_PREFIX + "update")
     @Log("修改业务系统")
     @PostMapping("/update")
     @RequirePermission(PERM_PREFIX + "update")
@@ -83,7 +83,7 @@ public class ClientController {
         return ServerResponse.successData(page);
     }
 
-    @Operation(summary = "删除业务系统")
+    @Operation(summary = "删除业务系统", description = PERM_PREFIX + "delete")
     @Log("删除业务系统")
     @PostMapping("/delete/{id}")
     @RequirePermission(PERM_PREFIX + "delete")
@@ -92,7 +92,7 @@ public class ClientController {
         return ServerResponse.successMsg("删除成功");
     }
 
-    @Operation(summary = "重置应用秘钥")
+    @Operation(summary = "重置应用秘钥", description = PERM_PREFIX + "resetSecret")
     @Log("重置应用秘钥")
     @PostMapping("/reset-secret/{id}")
     @RequirePermission(PERM_PREFIX + "resetSecret")

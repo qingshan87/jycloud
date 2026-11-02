@@ -1,9 +1,6 @@
 package com.jycloud.api.user.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.*;
 import com.jycloud.tool.common.base.TenantEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.EqualsAndHashCode;
@@ -32,7 +29,7 @@ public class Role extends TenantEntity {
     private Long roleId;
 
     @Schema(description = "角色名称")
-    @TableField("role_name")
+    @TableField(value = "role_name", condition = SqlCondition.LIKE)
     private String roleName;
 
     @Schema(description = "角色描述")
@@ -50,5 +47,7 @@ public class Role extends TenantEntity {
     @Schema(description = "状态")
     @TableField("status")
     private Integer status;
+
+    public static final String ROLE_ID = "role_id";
 
 }

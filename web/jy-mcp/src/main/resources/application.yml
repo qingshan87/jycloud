@@ -1,0 +1,68 @@
+server:
+  port: 6004
+
+spring:
+  profiles:
+    active: @profileActive@
+  application:
+    name: jy-mcp
+  web:
+    resources:
+      add-mappings: false
+  ai:
+    mcp:
+      server:
+        enabled: true
+        protocol: STATELESS
+        type: SYNC
+        name: jy-mcp-server
+        version: 1.0.0
+        instructions: |-
+          企业内部 MCP 服务平台（jg-mcp），把公司内部业务系统的接口统一封装为 MCP 工具，
+          供 AI 客户端按账号权限调用。
+
+          使用约定：
+          1. 工具列表已按当前账号的权限过滤。列表中没有的工具即为无权使用，不要凭名称猜测或尝试调用；越权调用会直接返回拒绝结果。
+          2. 工具参数统一使用 camelCase；与上游接口的字段命名差异由平台转换，无需自行处理。
+          3. 每个工具描述末尾的【返回字段】是权威的返回结构，取值时以其中的英文名为准。
+          4. 若描述中提示「返回数据已按工具配置裁剪」或字段已打码，说明返回的不是全量数据或真实值，不要据此判断数据缺失，也不要尝试还原。
+          5. 调用失败会返回具体原因（无权限、参数不合法、上游异常等），按提示调整后再试，不要原样重试。
+        streamable-http:
+          mcp-endpoint: /mcp
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-aliases-package: com.jy.**.entity
+  global-config:
+    banner: false
+    db-config:
+      id-type: ASSIGN_ID
+      table-prefix: t_
+      logic-delete-field: delete_flag
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+  configuration:
+    map-underscore-to-camel-case: true
+    cache-enabled: false
+
+sys:
+  tenant:
+    enabled: true
+    column: tenant_id
+    tables:
+      - t_mcp_role_tool
+      - t_mcp_user_api_key
+
+  mcp:
+    auth-enabled: true
+    permission-cache-ttl: 60s
+    api-key-secret: ${MCP_API_KEY_SECRET:01a11fe6a4c7713a8232c6431f5b9284}
+    upstream:
+      connect-timeout: 5s
+      read-timeout: 30s
+
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+

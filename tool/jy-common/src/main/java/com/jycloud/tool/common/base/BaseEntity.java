@@ -58,7 +58,7 @@ public class BaseEntity implements Serializable {
 
     @Schema(description = "删除时间")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
-    @TableField(value = "delete_time", fill = FieldFill.INSERT_UPDATE)
+    @TableField(value = "delete_time", fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private LocalDateTime deleteTime;
 
     @Schema(description = "删除人ID")
@@ -86,5 +86,10 @@ public class BaseEntity implements Serializable {
     public static final String DELETE_TIME = "delete_time";
 
     public static final String DELETE_UID = "delete_uid";
+
+    /**
+     * 未删除记录的删除时间哨兵值。
+     */
+    public static final LocalDateTime NOT_DELETED_TIME = LocalDateTime.of(1970, 1, 1, 0, 0);
 
 }

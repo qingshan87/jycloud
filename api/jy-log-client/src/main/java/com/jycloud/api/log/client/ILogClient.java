@@ -5,6 +5,7 @@ import com.jycloud.api.log.entity.LoginLog;
 import com.jycloud.api.log.entity.SysApiLog;
 import com.jycloud.api.log.entity.SysLog;
 import com.jycloud.tool.common.constant.ServiceConstant;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.service.annotation.HttpExchange;
 import org.springframework.web.service.annotation.PostExchange;
@@ -20,6 +21,7 @@ import org.springframework.web.service.annotation.PostExchange;
  * @author Lqs
  * @date 2022/7/13 9:27
  */
+@Tag(name = "[Client内部接口]-日志服务", description = "日志服务写入接口")
 @HttpExchange(url = ILogClient.API_PREFIX, accept = "application/json")
 public interface ILogClient {
 

@@ -4,7 +4,7 @@
 
 ## 职责
 
-- 通过 `UserAuthorityClient`（Spring `@HttpExchange`）调用 jy-user。
+- 通过 `IUserShiroClient`（Spring `@HttpExchange`）调用 jy-user。
 - 自动注册远程 `PermissionProvider` 和 `RoleProvider`。
 - 权限或角色查询失败时返回空集合，采用 fail-close 语义，避免越权放行。
 - 业务服务已提供自定义 Provider 时不覆盖现有 Bean。

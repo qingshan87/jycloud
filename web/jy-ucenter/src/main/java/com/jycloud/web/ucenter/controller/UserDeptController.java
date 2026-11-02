@@ -30,15 +30,15 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/system/user-dept")
-@Tag(name = "用户部门管理", description = "用户部门关联相关接口")
+@RequestMapping(ServiceConstant.SYSTEM_PATH_PREFIX + "/user-dept")
+@Tag(name = "[系统接口]-用户部门管理", description = "用户部门关联相关接口")
 public class UserDeptController {
 
     private static final String PERM_PREFIX = ServiceConstant.UCENTER_NAME + ":user-dept:";
 
     private final UserDeptService userDeptService;
 
-    @Operation(summary = "设置用户部门（传空 deptId 表示解绑）")
+    @Operation(summary = "设置用户部门（传空 deptId 表示解绑）", description = PERM_PREFIX + "set")
     @PostMapping("/set")
     @RequirePermission(PERM_PREFIX + "set")
     public ServerResponse<Void> set(@Validated @RequestBody UserDeptDTO dto) {

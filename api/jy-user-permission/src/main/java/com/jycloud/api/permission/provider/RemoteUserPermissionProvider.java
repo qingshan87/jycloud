@@ -1,6 +1,6 @@
 package com.jycloud.api.permission.provider;
 
-import com.jycloud.api.user.client.UserAuthorityClient;
+import com.jycloud.api.user.client.IUserShiroClient;
 import com.jycloud.tool.common.api.ServerResponse;
 import com.jycloud.tool.permission.spi.PermissionProvider;
 import lombok.RequiredArgsConstructor;
@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class RemoteUserPermissionProvider implements PermissionProvider {
 
-    private final UserAuthorityClient userAuthorityClient;
+    private final IUserShiroClient userShiroClient;
 
     @Override
     public Set<String> getPermissions(String userId, String tenantId) {
@@ -27,7 +27,7 @@ public class RemoteUserPermissionProvider implements PermissionProvider {
             return Set.of();
         }
         try {
-            ServerResponse<Set<String>> response = userAuthorityClient.getPermissions(userId, tenantId);
+            ServerResponse<Set<String>> response = userShiroClient.getPermissions(userId, tenantId);
             if (!ServerResponse.isSuccess(response) || response.getData() == null) {
                 return Set.of();
             }

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jycloud.service.mcp.repository.mapper.McpToolMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.jycloud.api.mcp.entity.McpTool">
+        <id column="id" property="id" />
+        <result column="tool_code" property="toolCode" />
+        <result column="tool_name" property="toolName" />
+        <result column="description" property="description" />
+        <result column="client_id" property="clientId" />
+        <result column="target_type" property="targetType" />
+        <result column="target_service" property="targetService" />
+        <result column="base_url" property="baseUrl" />
+        <result column="http_method" property="httpMethod" />
+        <result column="url_template" property="urlTemplate" />
+        <result column="content_type" property="contentType" />
+        <result column="auth_type" property="authType" />
+        <result column="param_fields" property="paramFields"
+                typeHandler="com.baomidou.mybatisplus.extension.handlers.Fastjson2TypeHandler"/>
+        <result column="upstream_config" property="upstreamConfig"
+                typeHandler="com.baomidou.mybatisplus.extension.handlers.Fastjson2TypeHandler"/>
+        <result column="response_spec" property="responseSpec"
+                typeHandler="com.baomidou.mybatisplus.extension.handlers.Fastjson2TypeHandler"/>
+        <result column="status" property="status" />
+        <result column="create_uid" property="createUid" />
+        <result column="create_time" property="createTime" />
+        <result column="update_uid" property="updateUid" />
+        <result column="update_time" property="updateTime" />
+        <result column="delete_flag" property="deleteFlag" />
+        <result column="delete_time" property="deleteTime" />
+        <result column="delete_uid" property="deleteUid" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, tool_code, tool_name, description, client_id, target_type, target_service,
+        base_url, http_method, url_template, content_type, auth_type, param_fields,
+        upstream_config, response_spec, status, create_uid, create_time, update_uid,
+        update_time, delete_flag, delete_time, delete_uid
+    </sql>
+
+    <!-- 逻辑删除 MCP 工具 -->
+    <update id="deleteById">
+        UPDATE t_mcp_tool
+        SET delete_flag = 1, delete_time = NOW(3), delete_uid = #{deleteUid}
+        WHERE id = #{id} AND delete_flag = 0
+    </update>
+
+</mapper>

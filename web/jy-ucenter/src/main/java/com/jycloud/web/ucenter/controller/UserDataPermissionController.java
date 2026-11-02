@@ -30,15 +30,15 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/system/user-data-permission")
-@Tag(name = "用户数据权限管理", description = "用户数据权限相关接口")
+@RequestMapping(ServiceConstant.SYSTEM_PATH_PREFIX + "/user-data-permission")
+@Tag(name = "[系统接口]-用户数据权限管理", description = "用户数据权限相关接口")
 public class UserDataPermissionController {
 
     private static final String PERM_PREFIX = ServiceConstant.UCENTER_NAME + ":user-data-permission:";
 
     private final UserDataPermissionService userDataPermissionService;
 
-    @Operation(summary = "设置用户数据权限")
+    @Operation(summary = "设置用户数据权限", description = PERM_PREFIX + "set")
     @PostMapping("/set")
     @RequirePermission(PERM_PREFIX + "set")
     public ServerResponse<Void> set(@Validated @RequestBody UserDataPermissionDTO dto) {

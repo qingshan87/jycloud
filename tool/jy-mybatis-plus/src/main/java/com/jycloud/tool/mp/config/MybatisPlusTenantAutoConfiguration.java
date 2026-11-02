@@ -59,7 +59,6 @@ public class MybatisPlusTenantAutoConfiguration {
                     return true;
                 }
                 List<String> tables = tenantProperties.getTables();
-                System.out.println(!(CollectionUtils.isNotEmpty(tables) && containsIgnoreCase(tables, tableName)));
                 return !(CollectionUtils.isNotEmpty(tables) && containsIgnoreCase(tables, tableName));
             }
 

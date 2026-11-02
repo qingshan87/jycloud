@@ -3,6 +3,7 @@ package com.jycloud.web.ucenter.controller;
 import com.jycloud.api.user.vo.TenantClientVO;
 import com.jycloud.service.user.assemble.TenantMenuAssembleService;
 import com.jycloud.tool.common.api.ServerResponse;
+import com.jycloud.tool.common.constant.ServiceConstant;
 import com.jycloud.tool.common.context.UserContext;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -29,8 +30,8 @@ import java.util.List;
 @Validated
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/system/menu")
-@Tag(name = "菜单查询", description = "租户菜单树查询（只读）")
+@RequestMapping(ServiceConstant.SYSTEM_PATH_PREFIX + "/menu")
+@Tag(name = "[系统接口]-菜单查询", description = "租户菜单树查询（只读）")
 public class MenuController {
 
     private final TenantMenuAssembleService tenantMenuAssembleService;

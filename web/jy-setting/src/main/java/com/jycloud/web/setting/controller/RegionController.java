@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
  * @since 2026-07-24
  */
 @RestController
-@RequestMapping("/system/region")
+@RequestMapping(ServiceConstant.SYSTEM_PATH_PREFIX + "/region")
 public class RegionController {
 
     private static final String PERM_PREFIX = ServiceConstant.SETTING_NAME + ":region:";

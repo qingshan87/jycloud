@@ -14,6 +14,7 @@
     <modules>
         <module>jy-user-service</module>
         <module>jy-auth-service</module>
+        <module>jy-mcp-service</module>
     </modules>
 
 

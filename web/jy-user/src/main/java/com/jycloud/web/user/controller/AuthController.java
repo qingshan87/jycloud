@@ -7,6 +7,7 @@ import com.jycloud.service.auth.vo.AuthInfo;
 import com.jycloud.service.user.cache.TokenCache;
 import com.jycloud.tool.common.api.ResponseCode;
 import com.jycloud.tool.common.api.ServerResponse;
+import com.jycloud.tool.common.constant.ServiceConstant;
 import com.jycloud.tool.common.context.UserContext;
 import com.jycloud.tool.common.exception.SysException;
 import com.jycloud.web.user.support.LoginLogRecorder;
@@ -32,8 +33,8 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/system/auth")
-@Tag(name = "认证管理", description = "登录/退出相关接口")
+@RequestMapping(ServiceConstant.SYSTEM_PATH_PREFIX + "/auth")
+@Tag(name = "[系统接口]-认证管理", description = "登录/退出相关接口")
 public class AuthController {
 
     private final TokenGranterBuilder tokenGranterBuilder;

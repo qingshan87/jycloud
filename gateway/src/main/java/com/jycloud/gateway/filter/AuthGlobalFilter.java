@@ -34,6 +34,8 @@ import static com.jycloud.api.user.constant.UcConstant.USER_TOKEN_CACHE_PREFIX;
 @RequiredArgsConstructor
 public class AuthGlobalFilter implements GlobalFilter, Ordered {
 
+    public static final String MCP_AUTHENTICATED_ATTR = "JY_MCP_AUTHENTICATED";
+
     private final AuthProperties authProperties;
     private final RedisCacheHelper cacheHelper;
     private final AntPathMatcher pathMatcher = new AntPathMatcher();
@@ -53,6 +55,11 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
         String path = request.getURI().getPath();
 
         if (HttpMethod.OPTIONS.equals(request.getMethod())) {
+            return chain.filter(exchange);
+        }
+
+        // 仅允许经过 McpApiKeyAuthFilter 校验后设置的服务端属性绕过登录 Token 比对。
+        if (Boolean.TRUE.equals(exchange.getAttribute(MCP_AUTHENTICATED_ATTR))) {
             return chain.filter(exchange);
         }
 

@@ -66,6 +66,11 @@ public interface ServiceConstant {
     String OSS_NAME = APPLICATION_NAME_PREFIX + "oss";
 
     /**
+     * MCP 服务
+     */
+    String MCP_NAME = APPLICATION_NAME_PREFIX + "mcp";
+
+    /**
      * 采集平台
      */
     String GATHER_NAME = APPLICATION_NAME_PREFIX + "gather";

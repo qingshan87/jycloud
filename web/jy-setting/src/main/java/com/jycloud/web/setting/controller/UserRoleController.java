@@ -4,6 +4,7 @@ import com.jycloud.api.user.constant.AuthorityCategoryEnum;
 import com.jycloud.api.user.dto.UserRoleDTO;
 import com.jycloud.service.user.service.UserAuthorityService;
 import com.jycloud.tool.common.api.ServerResponse;
+import com.jycloud.tool.common.constant.ServiceConstant;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -29,8 +30,8 @@ import java.util.Set;
 @Validated
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/system/user-role")
-@Tag(name = "用户角色管理", description = "用户角色绑定相关接口")
+@RequestMapping(ServiceConstant.SYSTEM_PATH_PREFIX + "/user-role")
+@Tag(name = "[系统接口]-用户角色管理", description = "用户角色绑定相关接口")
 public class UserRoleController {
 
     private final UserAuthorityService userAuthorityService;

@@ -50,7 +50,7 @@ jycloud/
 │   ├── jy-log-client/             # 四类日志注解、切面、异步写入与错误捕获
 │   ├── jy-user-api/
 │   │   ├── entity/  dto/  vo/  constant/
-│   │   └── client/UserAuthorityClient.java  # HttpExchange 接口（由 RestClient 动态代理）
+│   │   └── client/  # IUserClient / IUserShiroClient / IMenuClient / IAppClient
 │   └── jy-user-permission/        # 业务服务远程权限桥接（PermissionProvider / RoleProvider）
 │
 ├── service/                       # 服务层（业务逻辑库，打包进 web 应用运行）

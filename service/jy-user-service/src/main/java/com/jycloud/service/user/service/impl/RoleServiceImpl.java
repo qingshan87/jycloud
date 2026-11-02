@@ -218,16 +218,14 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
 
     @Override
     public IPage<RoleVO> pageByCondition(RoleQueryDTO queryDTO) {
-        Page<Role> page = new Page<>(queryDTO.getPageNum(), queryDTO.getPageSize());
-        SortUtil.handlePageSortMulti(queryDTO, page, "roleId", SortUtil.ORDER_DESC, true);
+        Role entity = DtoEntityUtil.trans(queryDTO, Role.class);
+        LambdaQueryWrapper<Role> qw = new LambdaQueryWrapper<>(entity);
 
-        LambdaQueryWrapper<Role> qw = new LambdaQueryWrapper<>();
-        qw.eq(StringUtils.isNotBlank(queryDTO.getTenantId()), Role::getTenantId, queryDTO.getTenantId())
-                .like(StringUtils.isNotBlank(queryDTO.getRoleName()), Role::getRoleName, queryDTO.getRoleName())
-                .eq(queryDTO.getReadonly() != null, Role::getReadonly, queryDTO.getReadonly())
-                .eq(queryDTO.getStatus() != null, Role::getStatus, queryDTO.getStatus());
+        Page<Role> page = new Page<>();
+        SortUtil.handlePageSortMulti(queryDTO, page, Role.ROLE_ID, SortUtil.ORDER_DESC, false);
+        IPage<Role> result = this.baseMapper.selectPage(page, qw);
 
-        return this.page(page, qw).convert(role -> DtoEntityUtil.trans(role, RoleVO.class));
+        return result.convert(role -> DtoEntityUtil.trans(role, RoleVO.class));
     }
 
     @Override

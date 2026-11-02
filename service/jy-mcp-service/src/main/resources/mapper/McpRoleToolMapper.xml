@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jycloud.service.mcp.repository.mapper.McpRoleToolMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.jycloud.api.mcp.entity.McpRoleTool">
+        <id column="id" property="id" />
+        <result column="role_id" property="roleId" />
+        <result column="tool_id" property="toolId" />
+        <result column="tenant_id" property="tenantId" />
+        <result column="create_uid" property="createUid" />
+        <result column="create_time" property="createTime" />
+        <result column="update_uid" property="updateUid" />
+        <result column="update_time" property="updateTime" />
+        <result column="delete_flag" property="deleteFlag" />
+        <result column="delete_time" property="deleteTime" />
+        <result column="delete_uid" property="deleteUid" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, role_id, tool_id, tenant_id, create_uid, create_time, update_uid,
+        update_time, delete_flag, delete_time, delete_uid
+    </sql>
+
+    <!-- 逻辑删除角色工具授权 -->
+    <update id="deleteById">
+        UPDATE t_mcp_role_tool
+        SET delete_flag = 1, delete_time = NOW(3), delete_uid = #{deleteUid}
+        WHERE id = #{id} AND delete_flag = 0
+    </update>
+
+</mapper>

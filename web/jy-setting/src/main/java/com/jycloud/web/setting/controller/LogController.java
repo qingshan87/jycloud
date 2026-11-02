@@ -14,6 +14,7 @@ import com.jycloud.service.user.service.LoginLogService;
 import com.jycloud.service.user.service.SysApiLogService;
 import com.jycloud.service.user.service.SysLogService;
 import com.jycloud.tool.common.api.ServerResponse;
+import com.jycloud.tool.common.constant.ServiceConstant;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -34,8 +35,8 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/system/log")
-@Tag(name = "日志管理", description = "登录、操作、API和错误日志查询接口")
+@RequestMapping(ServiceConstant.SYSTEM_PATH_PREFIX + "/log")
+@Tag(name = "[系统接口]-日志管理", description = "登录、操作、API和错误日志查询接口")
 public class LogController {
 
     private final LoginLogService loginLogService;

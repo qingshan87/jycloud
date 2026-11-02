@@ -1,6 +1,6 @@
 package com.jycloud.api.permission.provider;
 
-import com.jycloud.api.user.client.UserAuthorityClient;
+import com.jycloud.api.user.client.IUserShiroClient;
 import com.jycloud.tool.common.api.ServerResponse;
 import org.junit.jupiter.api.Test;
 
@@ -14,7 +14,7 @@ import static org.mockito.Mockito.when;
 
 class RemoteUserRoleProviderTest {
 
-    private final UserAuthorityClient client = mock(UserAuthorityClient.class);
+    private final IUserShiroClient client = mock(IUserShiroClient.class);
     private final RemoteUserRoleProvider provider = new RemoteUserRoleProvider(client);
 
     @Test

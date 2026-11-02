@@ -2,8 +2,8 @@ package com.jycloud.api.permission.config;
 
 import com.jycloud.api.permission.provider.RemoteUserPermissionProvider;
 import com.jycloud.api.permission.provider.RemoteUserRoleProvider;
-import com.jycloud.api.user.client.UserAuthorityClient;
-import com.jycloud.api.user.config.UserAuthorityClientAutoConfiguration;
+import com.jycloud.api.user.client.IUserShiroClient;
+import com.jycloud.api.user.config.UserClientAutoConfiguration;
 import com.jycloud.tool.permission.config.PermissionAutoConfiguration;
 import com.jycloud.tool.permission.spi.PermissionProvider;
 import com.jycloud.tool.permission.spi.RoleProvider;
@@ -21,21 +21,21 @@ import org.springframework.context.annotation.Bean;
  * 自定义 Bean 覆盖，用户服务自身的本地 Provider 会优先保留。</p>
  */
 @AutoConfiguration(
-        after = UserAuthorityClientAutoConfiguration.class,
+        after = UserClientAutoConfiguration.class,
         before = PermissionAutoConfiguration.class)
-@ConditionalOnClass({UserAuthorityClient.class, PermissionProvider.class, RoleProvider.class})
-@ConditionalOnBean(UserAuthorityClient.class)
+@ConditionalOnClass({IUserShiroClient.class, PermissionProvider.class, RoleProvider.class})
+@ConditionalOnBean(IUserShiroClient.class)
 public class UserPermissionAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean(PermissionProvider.class)
-    public PermissionProvider permissionProvider(UserAuthorityClient userAuthorityClient) {
-        return new RemoteUserPermissionProvider(userAuthorityClient);
+    public PermissionProvider permissionProvider(IUserShiroClient userShiroClient) {
+        return new RemoteUserPermissionProvider(userShiroClient);
     }
 
     @Bean
     @ConditionalOnMissingBean(RoleProvider.class)
-    public RoleProvider roleProvider(UserAuthorityClient userAuthorityClient) {
-        return new RemoteUserRoleProvider(userAuthorityClient);
+    public RoleProvider roleProvider(IUserShiroClient userShiroClient) {
+        return new RemoteUserRoleProvider(userShiroClient);
     }
 }

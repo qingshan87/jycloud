@@ -3,6 +3,7 @@ package com.jycloud.api.user.vo;
 import com.jycloud.api.user.entity.Role;
 import com.jycloud.api.user.entity.UserDataPermission;
 import com.jycloud.api.user.entity.UserDept;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -66,9 +67,11 @@ public class UserVO {
     private Integer status;
 
     @Schema(description = "创建时间")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private LocalDateTime createTime;
 
     @Schema(description = "更新时间")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private LocalDateTime updateTime;
 
     @Schema(description = "用户在租户中的状态: 0禁用 1正常")

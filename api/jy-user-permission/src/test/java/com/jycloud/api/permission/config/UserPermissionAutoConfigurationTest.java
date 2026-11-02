@@ -2,7 +2,7 @@ package com.jycloud.api.permission.config;
 
 import com.jycloud.api.permission.provider.RemoteUserPermissionProvider;
 import com.jycloud.api.permission.provider.RemoteUserRoleProvider;
-import com.jycloud.api.user.client.UserAuthorityClient;
+import com.jycloud.api.user.client.IUserShiroClient;
 import com.jycloud.tool.permission.aspect.PermissionAspect;
 import com.jycloud.tool.permission.aspect.RoleAspect;
 import com.jycloud.tool.permission.config.PermissionAutoConfiguration;
@@ -20,11 +20,11 @@ import static org.mockito.Mockito.mock;
 
 class UserPermissionAutoConfigurationTest {
 
-    private final UserAuthorityClient client = mock(UserAuthorityClient.class);
+    private final IUserShiroClient client = mock(IUserShiroClient.class);
 
     private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
             .withConfiguration(AutoConfigurations.of(UserPermissionAutoConfiguration.class))
-            .withBean(UserAuthorityClient.class, () -> client);
+            .withBean(IUserShiroClient.class, () -> client);
 
     @Test
     void shouldRegisterRemoteProviders() {
@@ -54,7 +54,7 @@ class UserPermissionAutoConfigurationTest {
                 .withConfiguration(AutoConfigurations.of(
                         UserPermissionAutoConfiguration.class,
                         PermissionAutoConfiguration.class))
-                .withBean(UserAuthorityClient.class, () -> client)
+                .withBean(IUserShiroClient.class, () -> client)
                 .run(context -> {
                     assertInstanceOf(PermissionAspect.class, context.getBean(PermissionAspect.class));
                     assertInstanceOf(RoleAspect.class, context.getBean(RoleAspect.class));

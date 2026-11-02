@@ -32,15 +32,15 @@ import java.util.List;
 @Validated
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/system/tenant-client")
-@Tag(name = "租户应用管理", description = "租户绑定应用相关接口")
+@RequestMapping(ServiceConstant.SYSTEM_PATH_PREFIX + "/tenant-client")
+@Tag(name = "[系统接口]-租户应用管理", description = "租户绑定应用相关接口")
 public class TenantClientController {
 
     private static final String PERM_PREFIX = ServiceConstant.SETTING_NAME + ":tenant-client:";
 
     private final TenantClientService tenantClientService;
 
-    @Operation(summary = "绑定应用")
+    @Operation(summary = "绑定应用", description = PERM_PREFIX + "set")
     @PostMapping("/bind")
     @RequirePermission(PERM_PREFIX + "set")
     public ServerResponse<Void> bind(@Validated @RequestBody TenantClientDTO dto) {
@@ -48,7 +48,7 @@ public class TenantClientController {
         return ServerResponse.successMsg("绑定成功");
     }
 
-    @Operation(summary = "移除绑定的应用")
+    @Operation(summary = "移除绑定的应用", description = PERM_PREFIX + "set")
     @PostMapping("/unbind/{id}")
     @RequirePermission(PERM_PREFIX + "set")
     public ServerResponse<Void> unbind(@PathVariable Long id) {

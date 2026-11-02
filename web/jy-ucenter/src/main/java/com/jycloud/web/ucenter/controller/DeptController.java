@@ -34,8 +34,8 @@ import java.util.List;
 @Validated
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/system/dept")
-@Tag(name = "部门管理", description = "部门相关接口")
+@RequestMapping(ServiceConstant.SYSTEM_PATH_PREFIX + "/dept")
+@Tag(name = "[系统接口]-部门管理", description = "部门相关接口")
 public class DeptController {
 
     private static final String PERM_PREFIX = ServiceConstant.UCENTER_NAME + ":dept:";
@@ -59,7 +59,7 @@ public class DeptController {
         return ServerResponse.successData(DtoEntityUtil.trans(dept, DeptVO.class));
     }
 
-    @Operation(summary = "新增部门")
+    @Operation(summary = "新增部门", description = PERM_PREFIX + "create")
     @PostMapping("/create")
     @RequirePermission(PERM_PREFIX + "create")
     public ServerResponse<DeptVO> create(@Validated(ValidationGroups.Insert.class) @RequestBody DeptDTO dto) {
@@ -68,7 +68,7 @@ public class DeptController {
         return ServerResponse.successData(DtoEntityUtil.trans(result, DeptVO.class));
     }
 
-    @Operation(summary = "修改部门")
+    @Operation(summary = "修改部门", description = PERM_PREFIX + "update")
     @PostMapping("/update")
     @RequirePermission(PERM_PREFIX + "update")
     public ServerResponse<DeptVO> update(@Validated(ValidationGroups.Update.class) @RequestBody DeptDTO dto) {
@@ -77,7 +77,7 @@ public class DeptController {
         return ServerResponse.successData(DtoEntityUtil.trans(result, DeptVO.class));
     }
 
-    @Operation(summary = "删除部门")
+    @Operation(summary = "删除部门", description = PERM_PREFIX + "delete")
     @PostMapping("/delete/{deptId}")
     @RequirePermission(PERM_PREFIX + "delete")
     public ServerResponse<Void> delete(@PathVariable Long deptId) {
