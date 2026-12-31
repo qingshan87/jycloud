@@ -61,13 +61,6 @@
         ORDER BY create_time DESC
     </select>
 
-    <!-- ==================== 单个逻辑删除 ==================== -->
-    <update id="deleteById">
-        UPDATE t_user
-        SET delete_flag = 1, delete_time = NOW(), delete_uid = #{deleteUid}
-        WHERE user_id = #{userId} AND delete_flag = 0
-    </update>
-
     <!-- ==================== 批量逻辑删除 ==================== -->
     <update id="deleteByIds">
         UPDATE t_user
@@ -79,11 +72,18 @@
         AND delete_flag = 0
     </update>
 
+    <update id="updateDeptCache">
+        UPDATE t_user
+        SET dept_id = #{deptId}, update_time = NOW(3)
+        WHERE user_id = #{userId} AND delete_flag = 0
+    </update>
+
     <!-- ==================== 按租户分页查询用户 ==================== -->
     <select id="selectPageByTenantId" resultType="com.jycloud.api.user.vo.UserVO">
         SELECT u.*, ut.status AS userTenantStatus
         FROM t_user u
         INNER JOIN t_user_tenant ut ON u.user_id = ut.user_id AND ut.tenant_id = #{tenantId}
+        LEFT JOIN t_user_dept ud ON ud.user_id = u.user_id AND ud.tenant_id = #{tenantId}
         WHERE u.delete_flag = 0
         <if test="queryDTO.username != null and queryDTO.username != ''">
             AND u.username LIKE CONCAT( #{queryDTO.username}, '%')
@@ -102,6 +102,9 @@
         </if>
         <if test="queryDTO.status != null and queryDTO.status != ''">
             AND u.status = #{queryDTO.status}
+        </if>
+        <if test="queryDTO.deptId != null">
+            AND ud.dept_id = #{queryDTO.deptId}
         </if>
     </select>
 

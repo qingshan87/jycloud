@@ -1,35 +1,43 @@
 package com.jycloud.service.user.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.jycloud.api.user.constant.DataScopeEnum;
+import com.jycloud.api.user.constant.DataScopeSubjectTypeEnum;
+import com.jycloud.api.user.entity.DataScopeRule;
 import com.jycloud.api.user.entity.UserDataPermission;
+import com.jycloud.api.user.entity.UserDept;
 import com.jycloud.service.user.repository.mapper.UserDataPermissionMapper;
+import com.jycloud.service.user.service.DataScopeRuleService;
 import com.jycloud.service.user.service.UserDataPermissionService;
+import com.jycloud.service.user.service.UserDeptService;
 import com.jycloud.tool.common.api.ResponseCode;
 import com.jycloud.tool.common.context.UserContext;
 import com.jycloud.tool.common.exception.SysException;
 import lombok.extern.slf4j.Slf4j;
+import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * <p>
- * 用户数据权限表 服务实现类
- * </p>
+ * 用户数据权限兼容入口实现。
  *
- * @author jycloud
- * @since 2026-07-24
+ * <p>所有读写均委托 DataScopeRuleService。用户主部门以 t_user_dept 为准，旧表仅保留用于
+ * 一次性数据迁移，不再写入新的规则。</p>
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class UserDataPermissionServiceImpl extends ServiceImpl<UserDataPermissionMapper, UserDataPermission> implements UserDataPermissionService {
+
+    private final DataScopeRuleService dataScopeRuleService;
+    private final UserDeptService userDeptService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void setDataPermission(Long userId, String dataScope) {
-        if (userId == null || !DataScopeEnum.isValid(dataScope)) {
+        DataScopeEnum scope = DataScopeEnum.of(dataScope);
+        if (userId == null || scope == null) {
             throw new SysException(ResponseCode.PARAMETER_IS_INCORRECT);
         }
         String tenantId = UserContext.getTenantId();
@@ -37,18 +45,9 @@ public class UserDataPermissionServiceImpl extends ServiceImpl<UserDataPermissio
             throw new SysException("租户ID不能为空");
         }
 
-        // 先删后插，保证单条
-        this.remove(new LambdaQueryWrapper<UserDataPermission>()
-                .eq(UserDataPermission::getUserId, userId)
-                .eq(UserDataPermission::getTenantId, tenantId));
-
-        UserDataPermission permission = new UserDataPermission();
-        permission.setUserId(userId);
-        permission.setDataScope(dataScope);
-        permission.setTenantId(tenantId);
-        // dept_id 字段预留，部门以用户部门关联为准
-        this.save(permission);
-        log.info("用户数据权限已设置: userId={}, dataScope={}, tenantId={}", userId, dataScope, tenantId);
+        // 用户直接规则会覆盖角色规则；这里禁止继续写入旧表，确保只有一份有效事实。
+        dataScopeRuleService.setRule(DataScopeSubjectTypeEnum.USER, userId, scope.getCode(), 1);
+        log.info("用户数据权限已设置: userId={}, dataScope={}, tenantId={}", userId, scope.getCode(), tenantId);
     }
 
     @Override
@@ -56,8 +55,19 @@ public class UserDataPermissionServiceImpl extends ServiceImpl<UserDataPermissio
         if (userId == null || StringUtils.isBlank(tenantId)) {
             return null;
         }
-        return this.getOne(new LambdaQueryWrapper<UserDataPermission>()
-                .eq(UserDataPermission::getUserId, userId)
-                .eq(UserDataPermission::getTenantId, tenantId));
+        DataScopeRule rule = dataScopeRuleService.getRule(tenantId, DataScopeSubjectTypeEnum.USER, userId);
+        if (rule == null || !Integer.valueOf(1).equals(rule.getStatus())) {
+            return null;
+        }
+        // 返回旧接口结构，但值完全来自新规则表和用户当前主部门。
+        UserDataPermission permission = new UserDataPermission();
+        permission.setUserId(userId);
+        permission.setTenantId(tenantId);
+        permission.setDataScope(rule.getScopeType());
+        UserDept userDept = userDeptService.getUserDept(userId, tenantId);
+        if (userDept != null) {
+            permission.setDeptId(String.valueOf(userDept.getDeptId()));
+        }
+        return permission;
     }
 }

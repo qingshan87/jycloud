@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jycloud.service.agent.repository.mapper.AgentModelTestMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.jycloud.api.agent.entity.AgentModelTest">
+        <id column="id" property="id"/>
+        <result column="model_config_id" property="modelConfigId"/>
+        <result column="model_name" property="modelName"/>
+        <result column="result" property="result"/>
+        <result column="http_status" property="httpStatus"/>
+        <result column="duration_ms" property="durationMs"/>
+        <result column="error_code" property="errorCode"/>
+        <result column="error_message" property="errorMessage"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="create_uid" property="createUid"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, model_config_id, model_name, result, http_status, duration_ms, error_code,
+        error_message, tenant_id, create_uid, create_time
+    </sql>
+
+</mapper>

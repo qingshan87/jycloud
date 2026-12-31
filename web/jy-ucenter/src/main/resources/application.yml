@@ -41,6 +41,8 @@ sys:
     column: tenant_id
     tables:
       - t_dept
+      - t_dept_manager
+      - t_data_scope_rule
       - t_project_client
       - t_role
       - t_tenant_client

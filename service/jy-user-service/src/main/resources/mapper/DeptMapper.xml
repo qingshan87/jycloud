@@ -10,6 +10,7 @@
         <result column="sort" property="sort" />
         <result column="remark" property="remark" />
         <result column="status" property="status" />
+        <result column="version" property="version" />
         <result column="tenant_id" property="tenantId" />
         <result column="create_uid" property="createUid" />
         <result column="create_time" property="createTime" />
@@ -22,7 +23,7 @@
 
     <!-- 通用查询结果列 -->
     <sql id="Base_Column_List">
-        dept_id, parent_id, dept_name, sort, remark, status, tenant_id, create_uid, create_time, update_uid, update_time, delete_flag, delete_time, delete_uid
+        dept_id, parent_id, dept_name, sort, remark, status, version, tenant_id, create_uid, create_time, update_uid, update_time, delete_flag, delete_time, delete_uid
     </sql>
 
     <!-- 逻辑删除部门 -->
@@ -30,6 +31,22 @@
         UPDATE t_dept
         SET delete_flag = 1, delete_time = NOW(), delete_uid = #{deleteUid}
         WHERE dept_id = #{deptId} AND delete_flag = 0
+    </update>
+
+    <update id="updateDeptWithVersion">
+        UPDATE t_dept
+        SET parent_id = #{parentId},
+            dept_name = #{deptName},
+            sort = #{sort},
+            remark = #{remark},
+            status = #{status},
+            update_uid = #{updateUid},
+            update_time = NOW(3),
+            version = version + 1
+        WHERE dept_id = #{deptId}
+          AND tenant_id = #{tenantId}
+          AND version = #{version}
+          AND delete_flag = 0
     </update>
 
 </mapper>

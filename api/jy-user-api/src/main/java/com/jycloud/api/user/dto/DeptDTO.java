@@ -24,12 +24,12 @@ public class DeptDTO {
     @Schema(description = "部门ID")
     private Long deptId;
 
-    @NotNull(message = "{required}", groups = {ValidationGroups.Insert.class})
+    @NotNull(message = "{required}", groups = {ValidationGroups.Insert.class, ValidationGroups.Update.class})
     @Min(value = 0)
     @Schema(description = "上级部门ID,0表示顶级部门")
     private Long parentId;
 
-    @NotBlank(message = "{required}", groups = {ValidationGroups.Insert.class})
+    @NotBlank(message = "{required}", groups = {ValidationGroups.Insert.class, ValidationGroups.Update.class})
     @Size(max = 100, message = "{noMoreThan}")
     @Schema(description = "部门名称")
     private String deptName;
@@ -44,4 +44,9 @@ public class DeptDTO {
     @Range(min = 0, max = 1)
     @Schema(description = "状态 0锁定 1有效")
     private Integer status;
+
+    @NotNull(message = "{required}", groups = {ValidationGroups.Update.class})
+    @Min(0)
+    @Schema(description = "乐观锁版本号，更新时必填")
+    private Integer version;
 }

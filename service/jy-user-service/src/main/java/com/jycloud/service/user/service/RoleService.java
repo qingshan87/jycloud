@@ -25,9 +25,9 @@ public interface RoleService extends IService<Role> {
      * 新增角色（租户内角色名唯一）
      *
      * @param roleDTO 角色实体
-     * @return 保存后的角色
+     * @return 保存后的角色 ID
      */
-    boolean createRole(RoleDTO roleDTO);
+    Long createRole(RoleDTO roleDTO);
 
     /**
      * 修改角色

@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jycloud.service.agent.repository.mapper.AgentOperationsMapper">
+
+    <resultMap id="SummaryResultMap"
+               type="com.jycloud.api.agent.vo.AgentOperationsSummaryVO">
+        <result column="total_agents" property="totalAgents" />
+        <result column="published_agents" property="publishedAgents" />
+        <result column="draft_agents" property="draftAgents" />
+        <result column="disabled_agents" property="disabledAgents" />
+        <result column="public_agents" property="publicAgents" />
+        <result column="granted_agents" property="grantedAgents" />
+        <result column="active_users" property="activeUsers" />
+        <result column="session_count" property="sessionCount" />
+        <result column="run_count" property="runCount" />
+        <result column="success_count" property="successCount" />
+        <result column="failed_count" property="failedCount" />
+        <result column="input_tokens" property="inputTokens" />
+        <result column="output_tokens" property="outputTokens" />
+        <result column="total_tokens" property="totalTokens" />
+        <result column="average_duration_ms" property="averageDurationMs" />
+    </resultMap>
+
+    <resultMap id="TrendResultMap"
+               type="com.jycloud.api.agent.vo.AgentOperationsTrendVO">
+        <result column="time_bucket" property="timeBucket" />
+        <result column="session_count" property="sessionCount" />
+        <result column="run_count" property="runCount" />
+    </resultMap>
+
+    <resultMap id="AgentRankingResultMap"
+               type="com.jycloud.api.agent.vo.AgentOperationsAgentMetricVO">
+        <result column="agent_id" property="agentId" />
+        <result column="agent_name" property="agentName" />
+        <result column="user_count" property="userCount" />
+        <result column="session_count" property="sessionCount" />
+        <result column="run_count" property="runCount" />
+        <result column="success_count" property="successCount" />
+        <result column="failed_count" property="failedCount" />
+        <result column="total_tokens" property="totalTokens" />
+        <result column="average_duration_ms" property="averageDurationMs" />
+    </resultMap>
+
+    <resultMap id="ModelRankingResultMap"
+               type="com.jycloud.api.agent.vo.AgentOperationsModelMetricVO">
+        <result column="model_config_id" property="modelConfigId" />
+        <result column="model_config_name" property="modelConfigName" />
+        <result column="model_name" property="modelName" />
+        <result column="run_count" property="runCount" />
+        <result column="total_tokens" property="totalTokens" />
+        <result column="failed_count" property="failedCount" />
+        <result column="average_duration_ms" property="averageDurationMs" />
+    </resultMap>
+
+    <resultMap id="ToolRankingResultMap"
+               type="com.jycloud.api.agent.vo.AgentToolAuditMetricVO">
+        <result column="tool_source" property="toolSource" />
+        <result column="tool_code" property="toolCode" />
+        <result column="tool_name" property="toolName" />
+        <result column="call_count" property="callCount" />
+        <result column="failed_count" property="failedCount" />
+        <result column="average_duration_ms" property="averageDurationMs" />
+    </resultMap>
+
+    <select id="selectAgentCounts" resultMap="SummaryResultMap">
+        SELECT COUNT(1) AS total_agents,
+               COALESCE(SUM(CASE WHEN status = 1 THEN 1 ELSE 0 END), 0)
+                   AS published_agents,
+               COALESCE(SUM(CASE WHEN status = 0 THEN 1 ELSE 0 END), 0)
+                   AS draft_agents,
+               COALESCE(SUM(CASE WHEN status = 2 THEN 1 ELSE 0 END), 0)
+                   AS disabled_agents,
+               COALESCE(SUM(CASE WHEN status = 1 AND access_mode = 2 THEN 1 ELSE 0 END), 0)
+                   AS public_agents,
+               COALESCE(SUM(CASE WHEN status = 1 AND access_mode = 1 THEN 1 ELSE 0 END), 0)
+                   AS granted_agents
+        FROM t_agent_definition
+        WHERE delete_flag = 0
+    </select>
+
+    <select id="selectRunSummary" resultMap="SummaryResultMap">
+        SELECT COUNT(DISTINCT user_id) AS active_users,
+               COUNT(DISTINCT session_id) AS session_count,
+               COUNT(1) AS run_count,
+               COALESCE(SUM(CASE WHEN status = 1 THEN 1 ELSE 0 END), 0)
+                   AS success_count,
+               COALESCE(SUM(CASE WHEN status IN (2, 4) THEN 1 ELSE 0 END), 0)
+                   AS failed_count,
+               COALESCE(SUM(COALESCE(input_tokens, 0)), 0) AS input_tokens,
+               COALESCE(SUM(COALESCE(output_tokens, 0)), 0) AS output_tokens,
+               COALESCE(SUM(COALESCE(input_tokens, 0) + COALESCE(output_tokens, 0)), 0)
+                   AS total_tokens,
+               CAST(COALESCE(ROUND(AVG(duration_ms)), 0) AS SIGNED)
+                   AS average_duration_ms
+        FROM t_agent_run
+        WHERE delete_flag = 0
+          AND started_at &gt;= #{query.startTime}
+          AND started_at &lt;= #{query.endTime}
+    </select>
+
+    <select id="selectTrends" resultMap="TrendResultMap">
+        SELECT
+        <choose>
+            <when test="query.granularity == 'hour'">
+                DATE_FORMAT(started_at, '%Y-%m-%d %H:00') AS time_bucket,
+            </when>
+            <otherwise>
+                DATE_FORMAT(started_at, '%Y-%m-%d') AS time_bucket,
+            </otherwise>
+        </choose>
+               COUNT(DISTINCT session_id) AS session_count,
+               COUNT(1) AS run_count
+        FROM t_agent_run
+        WHERE delete_flag = 0
+          AND started_at &gt;= #{query.startTime}
+          AND started_at &lt;= #{query.endTime}
+        GROUP BY time_bucket
+        ORDER BY time_bucket ASC
+    </select>
+
+    <select id="selectAgentRanking" resultMap="AgentRankingResultMap">
+        SELECT r.agent_id,
+               COALESCE(MAX(d.agent_name), MAX(v.agent_name_snapshot),
+                        CONCAT('Agent ', r.agent_id)) AS agent_name,
+               COUNT(DISTINCT r.user_id) AS user_count,
+               COUNT(DISTINCT r.session_id) AS session_count,
+               COUNT(1) AS run_count,
+               COALESCE(SUM(CASE WHEN r.status = 1 THEN 1 ELSE 0 END), 0)
+                   AS success_count,
+               COALESCE(SUM(CASE WHEN r.status IN (2, 4) THEN 1 ELSE 0 END), 0)
+                   AS failed_count,
+               COALESCE(SUM(COALESCE(r.input_tokens, 0) + COALESCE(r.output_tokens, 0)), 0)
+                   AS total_tokens,
+               CAST(COALESCE(ROUND(AVG(r.duration_ms)), 0) AS SIGNED)
+                   AS average_duration_ms
+        FROM t_agent_run r
+        LEFT JOIN t_agent_definition d
+               ON d.id = r.agent_id
+              AND d.tenant_id = r.tenant_id
+        LEFT JOIN t_agent_version v
+               ON v.id = r.agent_version_id
+              AND v.tenant_id = r.tenant_id
+        WHERE r.delete_flag = 0
+          AND r.started_at &gt;= #{query.startTime}
+          AND r.started_at &lt;= #{query.endTime}
+        GROUP BY r.agent_id
+        ORDER BY run_count DESC
+        LIMIT 10
+    </select>
+
+    <select id="selectModelRanking" resultMap="ModelRankingResultMap">
+        SELECT r.model_config_id,
+               MAX(m.config_name) AS model_config_name,
+               r.model_name,
+               COUNT(1) AS run_count,
+               COALESCE(SUM(COALESCE(r.input_tokens, 0) + COALESCE(r.output_tokens, 0)), 0)
+                   AS total_tokens,
+               COALESCE(SUM(CASE WHEN r.status IN (2, 4) THEN 1 ELSE 0 END), 0)
+                   AS failed_count,
+               CAST(COALESCE(ROUND(AVG(r.duration_ms)), 0) AS SIGNED)
+                   AS average_duration_ms
+        FROM t_agent_run r
+        LEFT JOIN t_agent_model_config m
+               ON m.id = r.model_config_id
+              AND m.tenant_id = r.tenant_id
+        WHERE r.delete_flag = 0
+          AND r.started_at &gt;= #{query.startTime}
+          AND r.started_at &lt;= #{query.endTime}
+        GROUP BY r.model_config_id, r.model_name
+        ORDER BY total_tokens DESC
+        LIMIT 10
+    </select>
+
+    <select id="selectToolRanking" resultMap="ToolRankingResultMap">
+        SELECT t.tool_source,
+               t.tool_code,
+               COALESCE(MAX(t.tool_name), t.tool_code) AS tool_name,
+               COUNT(1) AS call_count,
+               COALESCE(SUM(CASE WHEN t.status IN (4, 5, 7) THEN 1 ELSE 0 END), 0)
+                   AS failed_count,
+               CAST(COALESCE(ROUND(AVG(t.duration_ms)), 0) AS SIGNED)
+                   AS average_duration_ms
+        FROM t_agent_tool_call t
+        INNER JOIN t_agent_run r
+                ON r.id = t.run_id
+               AND r.tenant_id = t.tenant_id
+        WHERE t.delete_flag = 0
+          AND r.delete_flag = 0
+          AND r.started_at &gt;= #{query.startTime}
+          AND r.started_at &lt;= #{query.endTime}
+        GROUP BY t.tool_source, t.tool_code
+        ORDER BY call_count DESC
+        LIMIT 10
+    </select>
+
+</mapper>

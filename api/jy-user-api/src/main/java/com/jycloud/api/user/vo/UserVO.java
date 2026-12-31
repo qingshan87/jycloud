@@ -60,6 +60,18 @@ public class UserVO {
     @Schema(description = "部门ID")
     private Long deptId;
 
+    @Schema(description = "用户当前主部门名称")
+    private String deptName;
+
+    @Schema(description = "最终唯一有效数据范围：SELF/DEPT/DEPT_AND_CHILD/ALL_TENANT；无规则时为空")
+    private String effectiveDataScope;
+
+    @Schema(description = "有效数据范围来源：SUPER_ADMIN=超级管理员，DIRECT=用户直接规则，ROLE=角色规则，NONE=无有效规则")
+    private String effectiveDataScopeSource;
+
+    @Schema(description = "最终有效数据范围中文名称")
+    private String effectiveDataScopeLabel;
+
     @Schema(description = "最后登录ip")
     private String lastLoginIp;
 

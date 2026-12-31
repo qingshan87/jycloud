@@ -3,6 +3,23 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 
+### Local environment and runtime ###
+.env
+.env.*
+!.env.example
+*.log
+/logs/
+*.hprof
+*.pid
+*.bak
+*.orig
+*.rej
+*.tmp
+*.temp
+
+### Local proof of concept ###
+/poc/
+
 ### IntelliJ IDEA ###
 .idea/
 .idea/modules.xml
@@ -37,3 +54,12 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Documentation ###
+/docs/
+*.md
+*.MD
+*.doc
+*.docx
+*.pdf
+!/README.md

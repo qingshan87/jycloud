@@ -10,12 +10,10 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * <p>
- * 用户数据权限表
- * </p>
+ * 用户数据权限历史表实体。
  *
- * @author jycloud
- * @since 2026-07-24
+ * <p>阶段 1 的规则已迁移到 t_data_scope_rule。该实体仅用于历史表清理和兼容接口返回，
+ * 新业务不得直接读写旧表。</p>
  */
 @Getter
 @Setter
@@ -33,7 +31,7 @@ public class UserDataPermission implements Serializable {
     @TableField("user_id")
     private Long userId;
 
-    @Schema(description = "数据权限范围： all（全部）、dept（部门）、myself（自己）")
+    @Schema(description = "数据权限范围：SELF=本人，DEPT=本部门，DEPT_AND_CHILD=本部门及下级，ALL_TENANT=全租户")
     @TableField("data_scope")
     private String dataScope;
 

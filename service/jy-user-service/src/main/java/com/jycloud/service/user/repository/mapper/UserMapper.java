@@ -28,12 +28,6 @@ public interface UserMapper extends BaseMapper<User> {
     List<User> selectByCondition(User user);
 
     /**
-     * 单个逻辑删除
-     */
-    int deleteById(@Param("userId") Long userId,
-                   @Param("deleteUid") Long deleteUid);
-
-    /**
      * 批量逻辑删除
      */
     int deleteByIds(@Param("userIds") List<Long> userIds,
@@ -53,5 +47,10 @@ public interface UserMapper extends BaseMapper<User> {
      * @return 用户列表
      */
     List<UserVO> selectByTenantIdAndKeyword(@Param("keyword") String keyword, @Param("tenantId") String tenantId);
+
+    /**
+     * 同步兼容字段 t_user.dept_id；用户主部门的唯一事实来源仍为 t_user_dept。
+     */
+    int updateDeptCache(@Param("userId") Long userId, @Param("deptId") Long deptId);
 
 }

@@ -1,0 +1,64 @@
+server:
+  port: 6005
+
+spring:
+  profiles:
+    active: @profileActive@
+  application:
+    name: jy-agent
+  web:
+    resources:
+      add-mappings: false
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-aliases-package: com.jy.**.entity
+  global-config:
+    banner: false
+    db-config:
+      id-type: ASSIGN_ID
+      table-prefix: t_
+      logic-delete-field: delete_flag
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+  configuration:
+    map-underscore-to-camel-case: true
+    cache-enabled: false
+
+sys:
+  tenant:
+    enabled: true
+    column: tenant_id
+    tables:
+      - t_agent_model_config
+      - t_agent_model_test
+      - t_agent_definition
+      - t_agent_version
+      - t_agent_version_tool
+      - t_agent_access_grant
+      - t_agent_project
+      - t_agent_project_context
+      - t_agent_session
+      - t_agent_run
+      - t_agent_message
+      - t_agent_tool_call
+
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+
+jy-agent:
+  model:
+    credential-secret: ${AGENT_MODEL_CREDENTIAL_SECRET:fa5dbe0ea2cb2b0aeef41a5456890c00e1703f3420f11238e4ff7ad8f39c3aff}
+    connect-timeout: ${AGENT_MODEL_CONNECT_TIMEOUT:5s}
+    request-timeout: ${AGENT_MODEL_REQUEST_TIMEOUT:30s}
+  mcp:
+    server-url: ${AGENT_MCP_SERVER_URL:http://127.0.0.1:6004/mcp}
+    initialization-timeout: ${AGENT_MCP_INITIALIZATION_TIMEOUT:10s}
+    request-timeout: ${AGENT_MCP_REQUEST_TIMEOUT:30s}
+  state:
+    ttl: ${AGENT_STATE_TTL:24h}
+    lock-timeout: ${AGENT_STATE_LOCK_TIMEOUT:60s}
+    lock-renew-interval: ${AGENT_STATE_LOCK_RENEW_INTERVAL:20s}
+    key-prefix: ${AGENT_STATE_KEY_PREFIX:jy-agent}

@@ -6,18 +6,22 @@ import com.jycloud.api.user.entity.Tenant;
 import com.jycloud.api.user.entity.User;
 import com.jycloud.api.user.entity.UserAuthority;
 import com.jycloud.api.user.entity.UserDataPermission;
+import com.jycloud.api.user.entity.DataScopeRule;
+import com.jycloud.api.user.constant.DataScopeSubjectTypeEnum;
 import com.jycloud.api.user.entity.UserDept;
 import com.jycloud.api.user.entity.UserTenant;
 import com.jycloud.api.user.vo.UserTenantVO;
 import com.jycloud.service.user.cache.UserMenuCache;
+import com.jycloud.service.user.cache.DataScopeVersionCache;
 import com.jycloud.service.user.cache.UserPermissionCache;
 import com.jycloud.service.user.cache.UserRoleCache;
 import com.jycloud.service.user.repository.mapper.UserMapper;
 import com.jycloud.service.user.repository.mapper.UserTenantMapper;
+import com.jycloud.service.user.repository.mapper.UserDataPermissionMapper;
+import com.jycloud.service.user.repository.mapper.UserDeptMapper;
+import com.jycloud.service.user.repository.mapper.DataScopeRuleMapper;
 import com.jycloud.service.user.service.TenantService;
 import com.jycloud.service.user.service.UserAuthorityService;
-import com.jycloud.service.user.service.UserDataPermissionService;
-import com.jycloud.service.user.service.UserDeptService;
 import com.jycloud.service.user.service.UserTenantService;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.jycloud.tool.common.api.ResponseCode;
@@ -48,11 +52,13 @@ public class UserTenantServiceImpl extends ServiceImpl<UserTenantMapper, UserTen
     private final UserMapper userMapper;
     private final TenantService tenantService;
     private final UserAuthorityService userAuthorityService;
-    private final UserDataPermissionService userDataPermissionService;
-    private final UserDeptService userDeptService;
+    private final UserDataPermissionMapper userDataPermissionMapper;
+    private final UserDeptMapper userDeptMapper;
+    private final DataScopeRuleMapper dataScopeRuleMapper;
     private final UserRoleCache userRoleCache;
     private final UserPermissionCache userPermissionCache;
     private final UserMenuCache userMenuCache;
+    private final DataScopeVersionCache dataScopeVersionCache;
 
     @Override
     public List<UserTenantVO> listUserTenantVOs(Long userId) {
@@ -162,20 +168,29 @@ public class UserTenantServiceImpl extends ServiceImpl<UserTenantMapper, UserTen
                 .eq(UserAuthority::getTenantId, tenantId));
 
         // 2. 删除该用户在租户下的数据权限
-        userDataPermissionService.remove(new LambdaQueryWrapper<UserDataPermission>()
+        userDataPermissionMapper.delete(new LambdaQueryWrapper<UserDataPermission>()
                 .eq(UserDataPermission::getUserId, userId)
                 .eq(UserDataPermission::getTenantId, tenantId));
 
-        // 3. 删除该用户在租户下的部门关联
-        userDeptService.remove(new LambdaQueryWrapper<UserDept>()
+        // 3. 删除该用户在租户下的正式数据范围规则
+        dataScopeRuleMapper.update(null, new LambdaUpdateWrapper<DataScopeRule>()
+                .eq(DataScopeRule::getSubjectType, DataScopeSubjectTypeEnum.USER.getCode())
+                .eq(DataScopeRule::getSubjectId, userId)
+                .eq(DataScopeRule::getTenantId, tenantId)
+                .set(DataScopeRule::getStatus, 0)
+                .setSql("version = version + 1"));
+
+        // 4. 删除该用户在租户下的部门关联
+        userDeptMapper.delete(new LambdaQueryWrapper<UserDept>()
                 .eq(UserDept::getUserId, userId)
                 .eq(UserDept::getTenantId, tenantId));
 
-        // 4. 清理该用户在租户下的角色/权限/菜单缓存
+        // 5. 清理该用户在租户下的角色/权限/菜单缓存
         String uid = String.valueOf(userId);
         userRoleCache.del(uid, tenantId);
         userPermissionCache.del(uid, tenantId);
         userMenuCache.delUserMenus(uid, tenantId);
+        dataScopeVersionCache.incr(tenantId);
 
         log.info("用户权限已移除: userId={}, tenantId={}", userId, tenantId);
     }
@@ -227,6 +242,7 @@ public class UserTenantServiceImpl extends ServiceImpl<UserTenantMapper, UserTen
         userTenant.setManager(1);
         userTenant.setStatus(1);
         this.save(userTenant);
+        dataScopeVersionCache.incr(tenantId);
 
         log.info("用户已加入租户: userId={}, tenantId={}", userId, tenantId);
     }

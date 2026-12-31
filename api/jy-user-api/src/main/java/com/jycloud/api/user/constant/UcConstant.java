@@ -25,6 +25,8 @@ public class UcConstant {
     public static final String USER_MENU_CACHE_PREFIX = "uc:cache:user:menu:";
     // user权限缓存前缀（权限标识集合）
     public static final String USER_PERMISSION_CACHE_PREFIX = "uc:cache:user:permission:";
+    // 用户最终有效数据范围缓存前缀
+    public static final String USER_DATA_SCOPE_CACHE_PREFIX = "uc:cache:user:data-scope:";
 
 
     // 租户详情数据缓存前缀
@@ -35,6 +37,8 @@ public class UcConstant {
     public static final String TENANT_MENU_CACHE_PREFIX = "uc:cache:tenant:menu:";
     // 租户权限缓存版本号前缀（仅 Redis，不设 TTL，不入库）
     public static final String PERM_VERSION_CACHE_PREFIX = "perm:version:";
+    // 租户数据范围缓存版本号前缀（仅 Redis，不设 TTL，不入库）
+    public static final String DATA_SCOPE_VERSION_CACHE_PREFIX = "data-scope:version:";
 
     // 系统应用数据缓存
     public static final String CLIENT_CACHE_PREFIX = "uc:cache:client:";

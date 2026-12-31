@@ -1,10 +1,13 @@
 package com.jycloud.api.user.client.fallback;
 
 import com.jycloud.api.user.client.IUserShiroClient;
+import com.jycloud.api.user.vo.DeptVO;
+import com.jycloud.api.user.vo.RoleVO;
 import com.jycloud.tool.common.api.ServerResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -55,6 +58,26 @@ public class UserShiroClientFallback implements IUserShiroClient {
         } catch (Exception e) {
             log.error("查询租户角色失败, tenantId={}", tenantId, e);
             return ServerResponse.successData(Set.of());
+        }
+    }
+
+    @Override
+    public ServerResponse<List<RoleVO>> getTenantRoles(String tenantId) {
+        try {
+            return delegate.getTenantRoles(tenantId);
+        } catch (Exception e) {
+            log.error("查询租户角色列表失败, tenantId={}", tenantId, e);
+            return ServerResponse.successData(List.of());
+        }
+    }
+
+    @Override
+    public ServerResponse<List<DeptVO>> getTenantDepts(String tenantId) {
+        try {
+            return delegate.getTenantDepts(tenantId);
+        } catch (Exception e) {
+            log.error("查询租户部门树失败, tenantId={}", tenantId, e);
+            return ServerResponse.successData(List.of());
         }
     }
 

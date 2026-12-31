@@ -51,17 +51,21 @@ jycloud/
 │   ├── jy-user-api/
 │   │   ├── entity/  dto/  vo/  constant/
 │   │   └── client/  # IUserClient / IUserShiroClient / IMenuClient / IAppClient
-│   └── jy-user-permission/        # 业务服务远程权限桥接（PermissionProvider / RoleProvider）
+│   ├── jy-user-permission/        # 业务服务远程权限桥接（PermissionProvider / RoleProvider）
+│   └── jy-agent-api/              # Agent 平台跨服务契约与常量
 │
 ├── service/                       # 服务层（业务逻辑库，打包进 web 应用运行）
 │   ├── jy-user-service/           # 核心业务库：用户/角色/菜单/部门/租户/Client/字典/区域等
 │   │                               # 16+ Service + Mapper、Assemble 聚合、Redis 缓存、权限 SPI Provider
-│   └── jy-auth-service/           # 认证授权库：授权策略分发（password/wechat/switch_tenant 等 TokenGranter）
+│   ├── jy-auth-service/           # 认证授权库：授权策略分发（password/wechat/switch_tenant 等 TokenGranter）
+│   └── jy-agent-service/          # Agent 定义、版本、模型、工具、会话和上下文业务
 │
 ├── web/                           # Web 层（可独立部署的应用，均复用 jy-user-service）
 │   ├── jy-user/                   # 端口 6001：认证 + 用户自助端
 │   ├── jy-setting/                # 端口 6002：设置平台
-│   └── jy-ucenter/                # 端口 6003：用户中心
+│   ├── jy-ucenter/                # 端口 6003：用户中心
+│   ├── jy-mcp/                    # 端口 6004：MCP 工具服务
+│   └── jy-agent/                  # 端口 6005：企业 Agent 平台
 │
 ├── tool/                          # 技术基础模块（各服务共用）
 │   ├── jy-common/                 # 通用：ServerResponse/ResponseCode、SysException、JWTUtil、UserContext、工具类
@@ -72,11 +76,17 @@ jycloud/
 │   └── jy-code-generator/         # MyBatis-Plus 代码生成器（FastAutoGenerator）
 │
 └── sql/                           # 数据库脚本
-    ├── jy_cloud.sql               # 全量库表结构 + 基础数据
+    ├── jy_cloud.sql               # 用户中心基础库表结构
     ├── setting_menu.sql           # 设置平台菜单（perms）
     ├── ucenter_menu.sql           # 用户中心菜单（perms）
     ├── init_t_client.sql          # 业务系统（Client）初始数据
-    └── log.sql                    # 登录/操作/API/错误日志表
+    ├── log.sql                    # 登录/操作/API/错误日志表
+    ├── mcp.sql                    # MCP 工具、API Key 与调用审计
+    ├── mcp_menu.sql               # 平台 MCP 管理菜单
+    ├── ucenter_mcp_menu.sql       # 用户中心 MCP 菜单
+    ├── agent.sql                  # Agent 平台业务表
+    ├── agent_menu.sql             # Agent 平台菜单
+    └── erp/                       # ERP 后续阶段初始化脚本
 ```
 
 ## 架构总览
@@ -90,6 +100,8 @@ graph TD
     JU["jy-user (6001)<br/>认证 + 用户自助端"]
     JS["jy-setting (6002)<br/>设置平台"]
     JC["jy-ucenter (6003)<br/>用户中心"]
+    JM["jy-mcp (6004)<br/>MCP工具服务"]
+    JA["jy-agent (6005)<br/>企业Agent平台"]
 
     AUTH["jy-auth-service<br/>认证授权库"]
     SVC["jy-user-service<br/>核心业务库"]
@@ -102,22 +114,31 @@ graph TD
     GW --> JU
     GW --> JS
     GW --> JC
+    GW --> JM
+    GW --> JA
 
     JU --> AUTH
     AUTH --> SVC
     JU --> SVC
     JS --> SVC
     JC --> SVC
+    JA --> JM
 
     JU --> NC
     JS --> NC
     JC --> NC
+    JM --> NC
+    JA --> NC
     JU --> RD
     JS --> RD
     JC --> RD
+    JM --> RD
+    JA --> RD
     JU --> DB
     JS --> DB
     JC --> DB
+    JM --> DB
+    JA --> DB
 ```
 
 > jy-user-service、jy-auth-service 为**服务端库**而非独立进程，以依赖方式随 Web 应用打包部署（当前为"共享业务库 + 多应用"的部署形态，后续可按需拆分独立服务）。
@@ -126,12 +147,15 @@ graph TD
 
 | 模块 | 类型 | 职责 |
 |---|---|---|
-| **gateway** | 网关（9000） | 路由（/jy-user、/jy-setting、/jy-ucenter）、Token 认证（白名单 + 文档自动放行）、用户/租户头透传、TraceId、CORS、Knife4j 文档聚合 |
+| **gateway** | 网关（9000） | 路由（/jy-user、/jy-setting、/jy-ucenter、/jy-mcp、/jy-agent）、Token 认证（白名单 + 文档自动放行）、用户/租户头透传、TraceId、CORS、Knife4j 文档聚合 |
 | **jy-user-service** | 服务库 | 核心业务逻辑：用户、角色、菜单、部门、租户、业务系统（Client/版本）、字典、区域、数据权限、用户↔租户/部门/Client 绑定等；含 Assemble 聚合与 Redis 缓存 |
 | **jy-auth-service** | 服务库 | 认证授权策略：账号密码、微信小程序、unionid、token 授权、切换租户；Token 签发与会话管理 |
 | **jy-user** | 应用（6001） | 登录/登出、个人资料、修改密码、我的应用列表、用户路由菜单、用户查询；对外提供内部 HTTP 权限接口 |
 | **jy-setting** | 应用（6002） | 设置平台：租户管理、业务系统 Client 与版本、租户-业务系统绑定、用户-租户、字典、区域、用户/角色/菜单管理 |
 | **jy-ucenter** | 应用（6003） | 用户中心：用户/角色/菜单/部门管理、用户权限绑定（角色、直接分配菜单）、数据权限、用户-部门、用户-租户 |
+| **jy-mcp** | 应用（6004） | 企业内部 MCP 工具服务：工具注册、MCP 调用、角色工具授权、API Key 与调用审计 |
+| **jy-agent-service** | 服务库 | Agent 模型接入、定义、版本、工具、发布授权、会话、项目上下文和运行审计 |
+| **jy-agent** | 应用（6005） | 企业 Agent 平台控制面与 AgentScope Runtime |
 
 ## 认证与权限
 
@@ -231,6 +255,14 @@ jy:
   - **MyBatis-Plus 租户插件**：通过 `sys.tenant` 配置（`enabled` / `column` / `tables`）对指定关联表自动拼接租户条件；
   - **Mapper XML 显式过滤**：`WHERE tenant_id = #{tenantId}`，业务查询按需携带。
 
+## Agent 平台设计
+
+- [Agent 平台文档索引](docs/agent-platform/README.md)
+- [AgentScope Java 2.0.4 Runtime 架构](docs/agent-platform/07-agent-runtime-architecture.md)
+- [Agent 平台数据库设计](docs/agent-platform/08-database-design.md)
+- [Agent 平台开发计划](docs/agent-platform/09-development-plan.md)
+- [Agent 运行时 POC](poc/agent-runtime-poc/README.md)
+
 ## 快速开始
 
 ### 环境要求
@@ -244,15 +276,27 @@ jy:
 ### 数据库初始化
 
 ```sql
--- 1. 创建库并导入全量表结构与基础数据
+-- 1. 创建库并导入用户中心基础表结构
 source sql/jy_cloud.sql;
 
--- 2. 按需导入各应用菜单（含权限标识 perms）
+-- 2. 日志表
+source sql/log.sql;
+
+-- 3. 业务系统（Client）初始数据
+source sql/init_t_client.sql;
+
+-- 4. 各应用菜单（含权限标识 perms）
 source sql/setting_menu.sql;   -- 设置平台
 source sql/ucenter_menu.sql;   -- 用户中心
 
--- 3. 业务系统（Client）初始数据（按需）
-source sql/init_t_client.sql;
+-- 5. MCP 模块
+source sql/mcp.sql;
+source sql/mcp_menu.sql;
+source sql/ucenter_mcp_menu.sql;
+
+-- 6. Agent 平台（启用 Agent 模块时执行）
+source sql/agent.sql;
+source sql/agent_menu.sql;
 ```
 
 ### 构建

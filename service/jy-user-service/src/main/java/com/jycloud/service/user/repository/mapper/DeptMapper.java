@@ -25,4 +25,19 @@ public interface DeptMapper extends BaseMapper<Dept> {
      */
     int deleteById(@Param("deptId") Long deptId,
                    @Param("deleteUid") Long deleteUid);
+
+    /**
+     * 按版本号条件更新部门，并将版本号加一。
+     *
+     * @return 影响行数，0表示部门已被其他请求修改
+     */
+    int updateDeptWithVersion(@Param("deptId") Long deptId,
+                              @Param("tenantId") String tenantId,
+                              @Param("parentId") Long parentId,
+                              @Param("deptName") String deptName,
+                              @Param("sort") Integer sort,
+                              @Param("remark") String remark,
+                              @Param("status") Integer status,
+                              @Param("version") Integer version,
+                              @Param("updateUid") Long updateUid);
 }

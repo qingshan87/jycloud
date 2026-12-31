@@ -60,6 +60,7 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
 
         // 仅允许经过 McpApiKeyAuthFilter 校验后设置的服务端属性绕过登录 Token 比对。
         if (Boolean.TRUE.equals(exchange.getAttribute(MCP_AUTHENTICATED_ATTR))) {
+            System.out.println("MCP 认证通过");
             return chain.filter(exchange);
         }
 

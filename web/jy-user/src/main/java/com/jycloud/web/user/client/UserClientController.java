@@ -7,10 +7,21 @@ import com.jycloud.api.user.constant.AdminRoleNameEnum;
 import com.jycloud.api.user.entity.Menu;
 import com.jycloud.api.user.entity.Role;
 import com.jycloud.api.user.entity.User;
+import com.jycloud.api.user.entity.UserDept;
+import com.jycloud.api.user.entity.DeptManager;
+import com.jycloud.api.user.entity.UserTenant;
 import com.jycloud.api.user.vo.MenuVO;
+import com.jycloud.api.user.vo.DeptVO;
+import com.jycloud.api.user.vo.RoleVO;
 import com.jycloud.api.user.vo.UserVO;
+import com.jycloud.api.user.vo.EffectiveDataScopeVO;
+import com.jycloud.service.user.service.DeptService;
+import com.jycloud.service.user.service.DeptManagerService;
+import com.jycloud.service.user.service.DataScopeRuleService;
 import com.jycloud.service.user.service.RoleService;
+import com.jycloud.service.user.service.UserDeptService;
 import com.jycloud.service.user.service.UserService;
+import com.jycloud.service.user.service.UserTenantService;
 import com.jycloud.service.user.assemble.UserMenuAssembleService;
 import com.jycloud.service.user.assemble.UserPermissionAssembleService;
 import com.jycloud.service.user.assemble.UserRoleAssembleService;
@@ -52,7 +63,12 @@ public class UserClientController
     private final UserPermissionAssembleService userPermissionAssembleService;
     private final UserMenuAssembleService userMenuAssembleService;
     private final RoleService roleService;
+    private final DeptService deptService;
+    private final DeptManagerService deptManagerService;
+    private final DataScopeRuleService dataScopeRuleService;
     private final UserService userService;
+    private final UserDeptService userDeptService;
+    private final UserTenantService userTenantService;
 
     @Override
     public ServerResponse<UserVO> getUserById(String userId) {
@@ -88,6 +104,78 @@ public class UserClientController
                 .map(user -> DtoEntityUtil.trans(user, UserVO.class))
                 .toList();
         return ServerResponse.successData(users);
+    }
+
+    @Override
+    public ServerResponse<List<UserVO>> getUsersByTenantAndIds(
+            String tenantId, List<String> userIds) {
+        if (StringUtils.isBlank(tenantId)) {
+            return ServerResponse.errorMsg("tenantId 不能为空");
+        }
+        if (userIds == null || userIds.isEmpty()) {
+            return ServerResponse.successData(List.of());
+        }
+        List<Long> ids = userIds.stream()
+                .map(CommonUtil::stringToLong)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+        if (ids.isEmpty()) {
+            return ServerResponse.successData(List.of());
+        }
+        Set<Long> memberIds = userTenantService.list(new LambdaQueryWrapper<UserTenant>()
+                        .eq(UserTenant::getTenantId, tenantId)
+                        .in(UserTenant::getUserId, ids)
+                        .eq(UserTenant::getStatus, 1))
+                .stream()
+                .map(UserTenant::getUserId)
+                .collect(Collectors.toSet());
+        if (memberIds.isEmpty()) {
+            return ServerResponse.successData(List.of());
+        }
+        return ServerResponse.successData(userService.listByIds(memberIds).stream()
+                .map(user -> DtoEntityUtil.trans(user, UserVO.class))
+                .toList());
+    }
+
+    @Override
+    public ServerResponse<UserDept> getUserDept(String tenantId, String userId) {
+        Long uid = CommonUtil.stringToLong(userId);
+        if (StringUtils.isBlank(tenantId) || uid == null) {
+            return ServerResponse.errorMsg("非法 userId 或 tenantId");
+        }
+        boolean tenantMember = userTenantService.exists(new LambdaQueryWrapper<UserTenant>()
+                .eq(UserTenant::getTenantId, tenantId)
+                .eq(UserTenant::getUserId, uid)
+                .eq(UserTenant::getStatus, 1));
+        if (!tenantMember) {
+            return ServerResponse.successData(null);
+        }
+        return ServerResponse.successData(userDeptService.getUserDept(uid, tenantId));
+    }
+
+    @Override
+    public ServerResponse<Set<Long>> getDeptSubtreeIds(String tenantId, Long deptId) {
+        if (StringUtils.isBlank(tenantId) || deptId == null) {
+            return ServerResponse.errorMsg("tenantId 或 deptId 不能为空");
+        }
+        return ServerResponse.successData(deptService.listDeptAndDescendantIds(deptId, tenantId));
+    }
+
+    @Override
+    public ServerResponse<List<DeptManager>> getDeptManagers(String tenantId, Long deptId) {
+        if (StringUtils.isBlank(tenantId) || deptId == null) {
+            return ServerResponse.errorMsg("tenantId 或 deptId 不能为空");
+        }
+        return ServerResponse.successData(deptManagerService.listActiveManagers(deptId, tenantId));
+    }
+
+    @Override
+    public ServerResponse<EffectiveDataScopeVO> getEffectiveDataScope(String tenantId, Long userId) {
+        if (StringUtils.isBlank(tenantId) || userId == null) {
+            return ServerResponse.errorMsg("tenantId 或 userId 不能为空");
+        }
+        return ServerResponse.successData(dataScopeRuleService.resolveEffective(tenantId, userId));
     }
 
     @Override
@@ -148,6 +236,22 @@ public class UserClientController
                 .filter(java.util.Objects::nonNull)
                 .collect(Collectors.toSet());
         return ServerResponse.successData(roleIds);
+    }
+
+    @Override
+    public ServerResponse<List<RoleVO>> getTenantRoles(String tenantId) {
+        if (StringUtils.isBlank(tenantId)) {
+            return ServerResponse.errorMsg("tenantId 不能为空");
+        }
+        return ServerResponse.successData(roleService.listByTenantId(tenantId, null));
+    }
+
+    @Override
+    public ServerResponse<List<DeptVO>> getTenantDepts(String tenantId) {
+        if (StringUtils.isBlank(tenantId)) {
+            return ServerResponse.errorMsg("tenantId 不能为空");
+        }
+        return ServerResponse.successData(deptService.listDeptTree(tenantId));
     }
 
     @Override

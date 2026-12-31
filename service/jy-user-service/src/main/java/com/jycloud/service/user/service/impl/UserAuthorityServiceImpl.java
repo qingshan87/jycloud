@@ -5,6 +5,7 @@ import com.jycloud.api.user.constant.AuthorityCategoryEnum;
 import com.jycloud.api.user.entity.UserAuthority;
 import com.jycloud.service.user.cache.UserMenuCache;
 import com.jycloud.service.user.cache.UserPermissionCache;
+import com.jycloud.service.user.cache.DataScopeVersionCache;
 import com.jycloud.service.user.cache.UserRoleCache;
 import com.jycloud.service.user.repository.mapper.UserAuthorityMapper;
 import com.jycloud.service.user.service.UserAuthorityService;
@@ -37,6 +38,7 @@ public class UserAuthorityServiceImpl extends ServiceImpl<UserAuthorityMapper, U
     private final UserRoleCache userRoleCache;
     private final UserPermissionCache userPermissionCache;
     private final UserMenuCache userMenuCache;
+    private final DataScopeVersionCache dataScopeVersionCache;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -55,6 +57,7 @@ public class UserAuthorityServiceImpl extends ServiceImpl<UserAuthorityMapper, U
         String uid = String.valueOf(userId);
         if (AuthorityCategoryEnum.ROLE.getCode().equals(category)) {
             userRoleCache.del(uid, tenantId);
+            dataScopeVersionCache.incr(tenantId);
         }
         userPermissionCache.del(uid, tenantId);
         userMenuCache.delUserMenus(uid, tenantId);

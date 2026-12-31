@@ -41,9 +41,8 @@ public class RoleController {
     @Operation(summary = "新增角色", description = PERM_PREFIX + "create")
     @PostMapping("/create")
     @RequirePermission(PERM_PREFIX + "create")
-    public ServerResponse<Void> create(@Validated(ValidationGroups.Insert.class) @RequestBody RoleDTO dto) {
-        roleService.createRole(dto);
-        return ServerResponse.successMsg("创建成功");
+    public ServerResponse<Long> create(@Validated(ValidationGroups.Insert.class) @RequestBody RoleDTO dto) {
+        return ServerResponse.successData(roleService.createRole(dto));
     }
 
     @Operation(summary = "修改角色", description = PERM_PREFIX + "update")

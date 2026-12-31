@@ -73,9 +73,21 @@ public interface UserService extends IService<User> {
     void updatePassword(String oldPassword, String newPassword);
 
     /**
-     * 重置密码
+     * 批量重置当前租户有效用户的密码，并清理用户缓存与登录会话。
+     *
+     * @param userIds 用户 ID 集合，单次最多 100 条
+     * @return 成功重置的用户数量
      */
-    void resetPassword(List<Long> userIds);
+    int resetPassword(List<Long> userIds);
+
+    /**
+     * 批量启用或停用当前租户用户。
+     *
+     * @param userIds 用户 ID 集合
+     * @param status 状态：0=停用，1=启用
+     * @return 实际发生状态变化的用户数量
+     */
+    int batchUpdateStatus(List<Long> userIds, Integer status);
 
     /**
      * 删除用户（逻辑删除）
@@ -83,6 +95,14 @@ public interface UserService extends IService<User> {
      * @param userId 用户ID
      */
     void deleteUser(Long userId);
+
+    /**
+     * 批量删除当前租户下可删除的用户。
+     *
+     * @param userIds 用户 ID 集合
+     * @return 成功删除的用户数量
+     */
+    int batchDeleteUsers(List<Long> userIds);
 
     /**
      * 更新用户最后登录 IP

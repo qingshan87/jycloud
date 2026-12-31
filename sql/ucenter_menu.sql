@@ -18,9 +18,12 @@ VALUES
   ('1112', 1, '删除用户', '', '', NULL, NULL, 'jy-ucenter:user:delete', NULL, 1, 0, 0, 1, 1, NOW(), 1, NOW(), 0),
   ('1112', 1, '重置密码', '', '', NULL, NULL, 'jy-ucenter:user:resetPassword', NULL, 1, 0, 0, 1, 1, NOW(), 1, NOW(), 0),
   ('1112', 1, '分配角色', '', '', NULL, NULL, 'jy-ucenter:user-authority:set', NULL, 1, 0, 0, 1, 1, NOW(), 1, NOW(), 0),
+  ('1112', 1, '设置主部门', '', '', NULL, NULL, 'jy-ucenter:user-dept:set', NULL, 1, 0, 0, 1, 1, NOW(), 1, NOW(), 0),
   ('1112', 2, '新增角色', '', '', NULL, NULL, 'jy-ucenter:role:create', NULL, 1, 0, 0, 1, 1, NOW(), 1, NOW(), 0),
   ('1112', 2, '编辑角色', '', '', NULL, NULL, 'jy-ucenter:role:update', NULL, 1, 0, 0, 1, 1, NOW(), 1, NOW(), 0),
   ('1112', 2, '删除角色', '', '', NULL, NULL, 'jy-ucenter:role:delete', NULL, 1, 0, 0, 1, 1, NOW(), 1, NOW(), 0),
   ('1112', 3, '新增部门', '', '', NULL, NULL, 'jy-ucenter:dept:create', NULL, 1, 0, 0, 1, 1, NOW(), 1, NOW(), 0),
   ('1112', 3, '编辑部门', '', '', NULL, NULL, 'jy-ucenter:dept:update', NULL, 1, 0, 0, 1, 1, NOW(), 1, NOW(), 0),
-  ('1112', 3, '删除部门', '', '', NULL, NULL, 'jy-ucenter:dept:delete', NULL, 1, 0, 0, 1, 1, NOW(), 1, NOW(), 0);
+  ('1112', 3, '删除部门', '', '', NULL, NULL, 'jy-ucenter:dept:delete', NULL, 1, 0, 0, 1, 1, NOW(), 1, NOW(), 0),
+  ('1112', 2, '查看数据范围', '', '', NULL, NULL, 'jy-ucenter:data-scope:view', NULL, 1, 0, 0, 1, 1, NOW(), 1, NOW(), 0),
+  ('1112', 2, '设置数据范围', '', '', NULL, NULL, 'jy-ucenter:data-scope:set', NULL, 1, 0, 0, 1, 1, NOW(), 1, NOW(), 0);

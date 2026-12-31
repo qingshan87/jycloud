@@ -27,4 +27,13 @@
         ORDER BY ut.if_default DESC, ut.id DESC
     </select>
 
+    <select id="selectAllByUserIds" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM t_user_tenant
+        WHERE user_id IN
+        <foreach collection="userIds" item="userId" open="(" separator="," close=")">
+            #{userId}
+        </foreach>
+    </select>
+
 </mapper>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jycloud.service.agent.repository.mapper.AgentVersionMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.jycloud.api.agent.entity.AgentVersion">
+        <id column="id" property="id"/>
+        <result column="agent_id" property="agentId"/>
+        <result column="version_no" property="versionNo"/>
+        <result column="status" property="status"/>
+        <result column="agent_name_snapshot" property="agentNameSnapshot"/>
+        <result column="description_snapshot" property="descriptionSnapshot"/>
+        <result column="icon_snapshot" property="iconSnapshot"/>
+        <result column="model_config_id" property="modelConfigId"/>
+        <result column="model_name" property="modelName"/>
+        <result column="model_params" property="modelParams"
+                typeHandler="com.baomidou.mybatisplus.extension.handlers.Fastjson2TypeHandler"/>
+        <result column="system_prompt" property="systemPrompt"/>
+        <result column="welcome_message" property="welcomeMessage"/>
+        <result column="suggested_prompts" property="suggestedPrompts"
+                typeHandler="com.baomidou.mybatisplus.extension.handlers.Fastjson2TypeHandler"/>
+        <result column="runtime_config" property="runtimeConfig"
+                typeHandler="com.baomidou.mybatisplus.extension.handlers.Fastjson2TypeHandler"/>
+        <result column="config_hash" property="configHash"/>
+        <result column="release_note" property="releaseNote"/>
+        <result column="published_uid" property="publishedUid"/>
+        <result column="published_time" property="publishedTime"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="create_uid" property="createUid"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_uid" property="updateUid"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="delete_flag" property="deleteFlag"/>
+        <result column="delete_time" property="deleteTime"/>
+        <result column="delete_uid" property="deleteUid"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, agent_id, version_no, status, agent_name_snapshot, description_snapshot,
+        icon_snapshot, model_config_id, model_name, model_params, system_prompt,
+        welcome_message, suggested_prompts, runtime_config, config_hash,
+        release_note, published_uid, published_time, tenant_id, create_uid, create_time,
+        update_uid, update_time, delete_flag, delete_time, delete_uid
+    </sql>
+
+    <select id="selectByIdForUpdate" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM t_agent_version
+        WHERE id = #{id}
+          AND delete_flag = 0
+        FOR UPDATE
+    </select>
+
+    <select id="selectMaxVersionNo" resultType="int">
+        SELECT COALESCE(MAX(version_no), 0)
+        FROM t_agent_version
+        WHERE agent_id = #{agentId}
+    </select>
+
+    <update id="deleteDraftsByAgentId">
+        UPDATE t_agent_version
+        SET delete_flag = 1,
+            delete_time = NOW(3),
+            delete_uid = #{deleteUid}
+        WHERE agent_id = #{agentId}
+          AND status = 0
+          AND delete_flag = 0
+    </update>
+
+</mapper>

@@ -16,6 +16,7 @@
         <module>jy-ucenter</module>
         <module>jy-setting</module>
         <module>jy-mcp</module>
+        <module>jy-agent</module>
     </modules>
 
     <!--

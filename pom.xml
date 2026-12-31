@@ -287,6 +287,16 @@
                 <artifactId>jy-mcp-service</artifactId>
                 <version>${project.version}</version>
             </dependency>
+            <dependency>
+                <groupId>com.jycloud</groupId>
+                <artifactId>jy-agent-api</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.jycloud</groupId>
+                <artifactId>jy-agent-service</artifactId>
+                <version>${project.version}</version>
+            </dependency>
 
 
         </dependencies>
@@ -357,6 +367,41 @@
                 <profileActive>prod</profileActive>
                 <nacosAddr>172.25.237.202:8848</nacosAddr>
             </properties>
+        </profile>
+        <profile>
+            <id>quality</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-checkstyle-plugin</artifactId>
+                        <version>3.6.0</version>
+                        <inherited>false</inherited>
+                        <configuration>
+                            <configLocation>${maven.multiModuleProjectDirectory}/config/checkstyle/checkstyle.xml</configLocation>
+                            <consoleOutput>true</consoleOutput>
+                            <failsOnError>true</failsOnError>
+                            <failOnViolation>true</failOnViolation>
+                            <violationSeverity>warning</violationSeverity>
+                            <includeTestSourceDirectory>false</includeTestSourceDirectory>
+                            <sourceDirectories>
+                                <sourceDirectory>${maven.multiModuleProjectDirectory}/api/jy-erp-api/src/main/java</sourceDirectory>
+                                <sourceDirectory>${maven.multiModuleProjectDirectory}/service/jy-erp-service/src/main/java</sourceDirectory>
+                                <sourceDirectory>${maven.multiModuleProjectDirectory}/web/jy-erp/src/main/java</sourceDirectory>
+                            </sourceDirectories>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>erp-checkstyle</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>check</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
         </profile>
     </profiles>
 </project>

@@ -35,6 +35,12 @@ spring:
                 - Path=/jy-mcp/**
               filters:
                 - StripPrefix=1
+            - id: jy-agent
+              uri: lb://jy-agent
+              predicates:
+                - Path=/jy-agent/**
+              filters:
+                - StripPrefix=1
 
 logging:
   level:

@@ -29,6 +29,7 @@ public class UserContextRequestInterceptor implements ClientHttpRequestIntercept
 
     private static final Set<String> IGNORED_HEADERS = Set.of(
             "content-length",
+            "accept",
             "host", "connection", "expect", "upgrade",
             "transfer-encoding", "keep-alive", "te", "trailer",
             "proxy-authenticate", "proxy-authorization");

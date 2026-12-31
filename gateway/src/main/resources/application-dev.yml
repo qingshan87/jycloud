@@ -2,15 +2,15 @@ spring:
   cloud:
     nacos:
       discovery:
-        server-addr: 120.27.143.176:8848
-        namespace: df2264cd-17e3-47d4-9dc8-e7e32dedc84e
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+        namespace: ${NACOS_NAMESPACE:}
 
   # Redis 缓存配置
   data:
     redis:
-      host: ${REDIS_HOST:120.27.143.176}
+      host: ${REDIS_HOST:127.0.0.1}
       port: ${REDIS_PORT:6379}
-      password: ${REDIS_PASSWORD:Passw0rd@123!!}
+      password: ${REDIS_PASSWORD:root}
       database: ${REDIS_DATABASE:8}
       timeout: 5000ms
       lettuce:

@@ -12,9 +12,11 @@ import com.jycloud.api.user.entity.User;
 import com.jycloud.api.user.entity.UserTenant;
 import com.jycloud.api.user.vo.UserVO;
 import com.jycloud.service.user.assemble.UserDetailAssembleService;
+import com.jycloud.service.user.cache.DataScopeVersionCache;
 import com.jycloud.service.user.cache.TokenCache;
 import com.jycloud.service.user.cache.UserCache;
 import com.jycloud.service.user.repository.mapper.UserMapper;
+import com.jycloud.service.user.repository.mapper.UserTenantMapper;
 import com.jycloud.service.user.service.UserService;
 import com.jycloud.service.user.service.UserTenantService;
 import com.jycloud.tool.common.api.ResponseCode;
@@ -22,9 +24,9 @@ import com.jycloud.tool.common.context.UserContext;
 import com.jycloud.tool.common.exception.SysException;
 import com.jycloud.tool.common.util.CommonUtil;
 import com.jycloud.tool.common.util.DtoEntityUtil;
-import com.jycloud.tool.mp.utils.SortUtil;
 import com.jycloud.tool.common.util.MD5Util;
 import com.jycloud.tool.common.util.ValidatorUtil;
+import com.jycloud.tool.mp.utils.SortUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -35,6 +37,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import static com.jycloud.api.user.constant.UcConstant.SUPER_ADMIN_ID;
@@ -57,6 +62,8 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     private final TokenCache tokenCache;
     private final UserTenantService userTenantService;
     private final UserDetailAssembleService userDetailAssembleService;
+    private final DataScopeVersionCache dataScopeVersionCache;
+    private final UserTenantMapper userTenantMapper;
 
     @Override
     public IPage<UserVO> pageByTenantId(UserQueryDTO queryDTO, String tenantId) {
@@ -149,6 +156,9 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
                 this.tokenCache.deleteToken(newUser.getUserId().toString());
             }
         }
+        if (!Objects.equals(oldUser.getStatus(), user.getStatus())) {
+            dataScopeVersionCache.incr(UserContext.getTenantId());
+        }
         return newUser;
     }
 
@@ -240,59 +250,129 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void resetPassword(List<Long> userIds) {
-        if (userIds == null || userIds.isEmpty()) {
-            throw new SysException(ResponseCode.PARAMETER_IS_INCORRECT);
-        }
-        // 超级管理员保护：非超级管理员不能重置超级管理员密码
-        boolean containsSuperAdmin = userIds.stream()
-                .anyMatch(id -> SUPER_ADMIN_ID.equals(String.valueOf(id)));
-        if (containsSuperAdmin && !SUPER_ADMIN_ID.equals(UserContext.getUserId())) {
-            throw new SysException("无权限重置超级管理员密码");
-        }
-
-        List<User> users = this.baseMapper.selectBatchIds(userIds);
-        if (users == null || users.isEmpty()) {
-            throw new SysException(ResponseCode.USER_NOT_EXIST);
+    public int resetPassword(List<Long> userIds) {
+        List<User> users = loadBatchOperableUsers(userIds);
+        for (User user : users) {
+            String encryptedPassword = MD5Util.encryptWithSalt(UcConstant.USER_PASSWORD, user.getSalt());
+            User updateUser = new User();
+            updateUser.setUserId(user.getUserId());
+            updateUser.setPassword(encryptedPassword);
+            if (this.baseMapper.updateById(updateUser) != 1) {
+                throw new SysException("用户密码重置失败，请刷新后重试");
+            }
+            user.setPassword(encryptedPassword);
         }
 
         for (User user : users) {
-            // 先删旧缓存，再重置为默认密码（salt 保持不变）
             this.userCache.delUser(user);
-            User updateUser = new User();
-            updateUser.setUserId(user.getUserId());
-            updateUser.setPassword(MD5Util.encryptWithSalt(UcConstant.USER_PASSWORD, user.getSalt()));
-            this.baseMapper.updateById(updateUser);
-
-            // 重建新缓存
-            user.setPassword(updateUser.getPassword());
+            this.tokenCache.deleteToken(user.getUserId().toString());
             this.userCache.cacheUser(user);
         }
+        return users.size();
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public int batchUpdateStatus(List<Long> userIds, Integer status) {
+        if (status == null || (status != 0 && status != 1)) {
+            throw new SysException(ResponseCode.PARAMETER_IS_INCORRECT);
+        }
+        List<User> users = loadBatchOperableUsers(userIds);
+        List<User> changedUsers = new ArrayList<>();
+        for (User user : users) {
+            if (Objects.equals(user.getStatus(), status)) {
+                continue;
+            }
+            User updateUser = new User();
+            updateUser.setUserId(user.getUserId());
+            updateUser.setStatus(status);
+            if (this.baseMapper.updateById(updateUser) != 1) {
+                throw new SysException("用户状态更新失败，请刷新后重试");
+            }
+            user.setStatus(status);
+            changedUsers.add(user);
+        }
+        for (User user : changedUsers) {
+            this.userCache.delUser(user);
+            this.userCache.cacheUser(user);
+            if (status == 0) {
+                this.tokenCache.deleteToken(user.getUserId().toString());
+            }
+        }
+        if (!changedUsers.isEmpty()) {
+            dataScopeVersionCache.incr(UserContext.getTenantId());
+        }
+        return changedUsers.size();
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteUser(Long userId) {
-        if (userId == null) {
-            throw new SysException(ResponseCode.PARAMETER_IS_INCORRECT);
-        }
-        // 超级管理员保护：非超级管理员不能删除超级管理员账号
-        if (SUPER_ADMIN_ID.equals(String.valueOf(userId)) && !SUPER_ADMIN_ID.equals(UserContext.getUserId())) {
-            throw new SysException("无权限删除超级管理员账号");
-        }
+        batchDeleteUsers(List.of(userId));
+    }
 
-        User user = this.getUserById(userId);
-        if (user == null) {
-            throw new SysException(ResponseCode.USER_NOT_EXIST);
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public int batchDeleteUsers(List<Long> userIds) {
+        List<User> users = loadBatchOperableUsers(userIds);
+        List<Long> normalizedIds = users.stream().map(User::getUserId).toList();
+        List<UserTenant> relations = userTenantMapper.selectAllByUserIds(normalizedIds);
+        Map<Long, Long> relationCountMap = relations.stream()
+                .collect(Collectors.groupingBy(UserTenant::getUserId, Collectors.counting()));
+        boolean hasMultiTenantUser = normalizedIds.stream()
+                .anyMatch(userId -> relationCountMap.getOrDefault(userId, 0L) != 1L);
+        if (hasMultiTenantUser) {
+            throw new SysException("所选用户仍关联其他租户，不能批量删除");
         }
-
-        // 清除用户缓存与登录 token
-        this.userCache.delUser(user);
-        this.tokenCache.deleteToken(userId.toString());
-
         String currentUserId = UserContext.getUserId();
         Long deleteUid = StringUtils.isNotBlank(currentUserId) ? Long.valueOf(currentUserId) : null;
-        this.baseMapper.deleteById(userId, deleteUid);
+        int deletedCount = this.baseMapper.deleteByIds(normalizedIds, deleteUid);
+        if (deletedCount != normalizedIds.size()) {
+            throw new SysException("用户删除失败，请刷新后重试");
+        }
+        for (User user : users) {
+            this.userCache.delUser(user);
+            this.tokenCache.deleteToken(user.getUserId().toString());
+        }
+        dataScopeVersionCache.incr(UserContext.getTenantId());
+        return deletedCount;
+    }
+
+    /**
+     * 校验并加载当前租户下可批量操作的用户，任意用户不满足条件时整批失败。
+     */
+    private List<User> loadBatchOperableUsers(List<Long> userIds) {
+        if (userIds == null || userIds.isEmpty()) {
+            throw new SysException("请选择需要操作的用户");
+        }
+        List<Long> normalizedIds = userIds.stream().filter(Objects::nonNull).distinct().toList();
+        if (normalizedIds.isEmpty() || normalizedIds.size() > 100) {
+            throw new SysException("单次最多操作100个用户");
+        }
+        String currentUserId = UserContext.getUserId();
+        if (normalizedIds.stream().anyMatch(id -> String.valueOf(id).equals(currentUserId)
+                || SUPER_ADMIN_ID.equals(String.valueOf(id)))) {
+            throw new SysException("当前用户或超级管理员不能参与批量操作");
+        }
+        String tenantId = UserContext.getTenantId();
+        if (StringUtils.isBlank(tenantId)) {
+            throw new SysException("租户ID不能为空");
+        }
+        List<User> users = this.baseMapper.selectBatchIds(normalizedIds);
+        if (users == null || users.size() != normalizedIds.size()) {
+            throw new SysException("所选用户中包含不存在的用户");
+        }
+        Set<Long> activeMemberIds = userTenantService.list(new LambdaQueryWrapper<UserTenant>()
+                        .eq(UserTenant::getTenantId, tenantId)
+                        .in(UserTenant::getUserId, normalizedIds)
+                        .eq(UserTenant::getStatus, 1))
+                .stream()
+                .map(UserTenant::getUserId)
+                .collect(Collectors.toSet());
+        if (activeMemberIds.size() != normalizedIds.size()) {
+            throw new SysException("所选用户中包含非当前租户有效成员");
+        }
+        return users;
     }
 
     @Override

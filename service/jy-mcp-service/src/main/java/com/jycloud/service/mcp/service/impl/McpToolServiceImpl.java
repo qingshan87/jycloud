@@ -42,6 +42,9 @@ public class McpToolServiceImpl extends ServiceImpl<McpToolMapper, McpTool> impl
     @Override
     public IPage<McpTool> pageByCondition(McpToolQueryDTO query) {
         McpToolQueryDTO safeQuery = query == null ? new McpToolQueryDTO() : query;
+        if (StringUtils.isNotBlank(safeQuery.getHttpMethod())) {
+            safeQuery.setHttpMethod(StringUtils.upperCase(StringUtils.trim(safeQuery.getHttpMethod())));
+        }
         McpTool entity = DtoEntityUtil.trans(safeQuery, McpTool.class);
         LambdaQueryWrapper<McpTool> wrapper = new LambdaQueryWrapper<>(entity);
         String keyword = StringUtils.trimToNull(safeQuery.getKeyword());

@@ -1,18 +1,10 @@
-/*
- Navicat Premium Data Transfer
-
- Source Server         : 武汉测试环境-120.27.143.176
- Source Server Type    : MySQL
- Source Server Version : 80040
- Source Host           : 120.27.143.176:3306
- Source Schema         : jy_cloud
-
- Target Server Type    : MySQL
- Target Server Version : 80040
- File Encoding         : 65001
-
- Date: 21/05/2026 09:46:52
-*/
+-- =============================================================================
+-- JYCloud 用户中心基础初始化脚本
+-- -----------------------------------------------------------------------------
+-- 数据库：MySQL 8.0+
+-- 字符集：utf8mb4 / utf8mb4_unicode_ci
+-- 说明：初始化用户、租户、角色、部门、权限、数据范围和基础应用表。
+-- =============================================================================
 
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
@@ -82,7 +74,8 @@ CREATE TABLE `t_dept`  (
   `dept_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '部门名称',
   `sort` int(0) NULL DEFAULT NULL COMMENT '排序',
   `remark` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '备注',
-  `status` tinyint(1) NULL DEFAULT NULL COMMENT '状态 0锁定 1有效',
+  `status` tinyint(1) NOT NULL DEFAULT 1 COMMENT '状态 0锁定 1有效',
+  `version` int(0) NOT NULL DEFAULT 0 COMMENT '乐观锁版本号',
   `tenant_id` varchar(12) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '租户ID',
   `create_uid` bigint(0) NULL DEFAULT 0 COMMENT '创建人ID',
   `create_time` datetime(0) NOT NULL COMMENT '创建时间',
@@ -92,6 +85,7 @@ CREATE TABLE `t_dept`  (
   `delete_time` datetime(0) NULL DEFAULT NULL COMMENT '删除时间',
   `delete_uid` bigint(0) NULL DEFAULT NULL COMMENT '删除人ID',
   PRIMARY KEY (`dept_id`) USING BTREE,
+  UNIQUE INDEX `uk_dept_sibling_name`(`tenant_id`, `parent_id`, `dept_name`) USING BTREE,
   INDEX `idx_parent_tenant_status`(`parent_id`, `tenant_id`, `status`) USING BTREE,
   INDEX `idx_delete_time`(`delete_time`) USING BTREE,
   INDEX `idx_tenant_status`(`tenant_id`, `status`) USING BTREE
@@ -360,8 +354,56 @@ CREATE TABLE `t_user_dept`  (
   `user_id` bigint(0) NOT NULL COMMENT '用户id',
   `tenant_id` varchar(12) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '租户ID',
   PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE INDEX `uk_user_dept_tenant_user`(`tenant_id`, `user_id`) USING BTREE,
+  INDEX `idx_user_dept_dept`(`tenant_id`, `dept_id`) USING BTREE,
   INDEX `idx_user_tenant`(`user_id`, `tenant_id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '用户部门表' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Table structure for t_dept_manager
+-- ----------------------------
+CREATE TABLE `t_dept_manager`  (
+  `id` bigint(0) NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `dept_id` bigint(0) NOT NULL COMMENT '部门ID',
+  `user_id` bigint(0) NOT NULL COMMENT '负责人用户ID',
+  `manager_type` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '负责人类型：PRIMARY=主要负责人，ACTING=代理负责人',
+  `status` tinyint(1) NOT NULL DEFAULT 1 COMMENT '状态：0=停用，1=启用',
+  `version` int(0) NOT NULL DEFAULT 0 COMMENT '乐观锁版本号',
+  `tenant_id` varchar(12) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '租户ID',
+  `create_uid` bigint(0) NULL DEFAULT NULL COMMENT '创建人ID',
+  `create_time` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `update_uid` bigint(0) NULL DEFAULT NULL COMMENT '更新人ID',
+  `update_time` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间',
+  `delete_flag` tinyint(1) NOT NULL DEFAULT 0 COMMENT '删除标记：0=有效，1=删除',
+  `delete_time` datetime(3) NOT NULL DEFAULT '1970-01-01 00:00:00.000' COMMENT '删除时间哨兵值',
+  `delete_uid` bigint(0) NULL DEFAULT NULL COMMENT '删除人ID',
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE INDEX `uk_dept_manager_type`(`tenant_id`, `dept_id`, `manager_type`) USING BTREE,
+  INDEX `idx_dept_manager_user`(`tenant_id`, `user_id`, `status`) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '部门负责人关系' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Table structure for t_data_scope_rule
+-- ----------------------------
+CREATE TABLE `t_data_scope_rule`  (
+  `id` bigint(0) NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `subject_type` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '主体类型：USER=用户，ROLE=角色',
+  `subject_id` bigint(0) NOT NULL COMMENT '用户ID或角色ID',
+  `scope_type` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '范围：SELF/DEPT/DEPT_AND_CHILD/ALL_TENANT',
+  `status` tinyint(1) NOT NULL DEFAULT 1 COMMENT '状态：0=停用，1=启用',
+  `version` int(0) NOT NULL DEFAULT 0 COMMENT '乐观锁版本号',
+  `tenant_id` varchar(12) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '租户ID',
+  `create_uid` bigint(0) NULL DEFAULT NULL COMMENT '创建人ID',
+  `create_time` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `update_uid` bigint(0) NULL DEFAULT NULL COMMENT '更新人ID',
+  `update_time` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间',
+  `delete_flag` tinyint(1) NOT NULL DEFAULT 0 COMMENT '删除标记：0=有效，1=删除',
+  `delete_time` datetime(3) NOT NULL DEFAULT '1970-01-01 00:00:00.000' COMMENT '删除时间哨兵值',
+  `delete_uid` bigint(0) NULL DEFAULT NULL COMMENT '删除人ID',
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE INDEX `uk_data_scope_subject`(`tenant_id`, `subject_type`, `subject_id`) USING BTREE,
+  INDEX `idx_data_scope_tenant_status`(`tenant_id`, `subject_type`, `status`) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '用户或角色通用数据范围规则' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for t_user_tenant

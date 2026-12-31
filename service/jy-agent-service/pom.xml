@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.jycloud</groupId>
+        <artifactId>service</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>jy-agent-service</artifactId>
+    <name>JYCloud Agent Service</name>
+    <description>Agent 定义、版本、模型、工具、会话和上下文业务服务</description>
+
+    <properties>
+        <agentscope.version>2.0.4</agentscope.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.jycloud</groupId>
+            <artifactId>jy-agent-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.jycloud</groupId>
+            <artifactId>jy-user-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.jycloud</groupId>
+            <artifactId>jy-mcp-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.jycloud</groupId>
+            <artifactId>jy-mybatis-plus</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.jycloud</groupId>
+            <artifactId>jy-cache</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.jycloud</groupId>
+            <artifactId>jy-permission</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.agentscope</groupId>
+            <artifactId>agentscope-core</artifactId>
+            <version>${agentscope.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.agentscope</groupId>
+            <artifactId>agentscope-extensions-model-openai</artifactId>
+            <version>${agentscope.version}</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>false</filtering>
+                <includes>
+                    <include>mapper/**/*.xml</include>
+                </includes>
+            </resource>
+        </resources>
+    </build>
+</project>

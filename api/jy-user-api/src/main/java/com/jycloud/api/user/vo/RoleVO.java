@@ -1,5 +1,6 @@
 package com.jycloud.api.user.vo;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -37,12 +38,23 @@ public class RoleVO {
     @Schema(description = "租户ID")
     private String tenantId;
 
+    @Schema(description = "租户名称")
+    private String tenantName;
+
     @Schema(description = "创建时间")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private LocalDateTime createTime;
 
     @Schema(description = "更新时间")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private LocalDateTime updateTime;
 
     @Schema(description = "绑定的菜单ID集合")
     private Set<Long> menuIds;
+
+    @Schema(description = "角色数据范围：SELF/DEPT/DEPT_AND_CHILD/ALL_TENANT；为空表示未启用")
+    private String dataScopeType;
+
+    @Schema(description = "角色数据范围状态：0=停用，1=启用")
+    private Integer dataScopeStatus;
 }

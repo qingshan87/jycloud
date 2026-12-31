@@ -16,6 +16,7 @@
         <module>jy-user-api</module>
         <module>jy-user-permission</module>
         <module>jy-mcp-api</module>
+        <module>jy-agent-api</module>
     </modules>
 
 </project>

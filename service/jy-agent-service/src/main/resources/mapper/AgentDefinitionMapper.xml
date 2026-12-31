@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jycloud.service.agent.repository.mapper.AgentDefinitionMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.jycloud.api.agent.entity.AgentDefinition">
+        <id column="id" property="id"/>
+        <result column="agent_code" property="agentCode"/>
+        <result column="agent_name" property="agentName"/>
+        <result column="description" property="description"/>
+        <result column="icon" property="icon"/>
+        <result column="owner_user_id" property="ownerUserId"/>
+        <result column="access_mode" property="accessMode"/>
+        <result column="status" property="status"/>
+        <result column="sort" property="sort"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="create_uid" property="createUid"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_uid" property="updateUid"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="delete_flag" property="deleteFlag"/>
+        <result column="delete_time" property="deleteTime"/>
+        <result column="delete_uid" property="deleteUid"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, agent_code, agent_name, description, icon, owner_user_id, access_mode,
+        status, sort, tenant_id, create_uid, create_time, update_uid, update_time,
+        delete_flag, delete_time, delete_uid
+    </sql>
+
+    <select id="selectByIdForUpdate" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM t_agent_definition
+        WHERE id = #{id}
+          AND delete_flag = 0
+        FOR UPDATE
+    </select>
+
+    <update id="deleteById">
+        UPDATE t_agent_definition
+        SET delete_flag = 1,
+            delete_time = NOW(3),
+            delete_uid = #{deleteUid}
+        WHERE id = #{id}
+          AND delete_flag = 0
+    </update>
+
+</mapper>

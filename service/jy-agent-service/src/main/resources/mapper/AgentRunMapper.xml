@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jycloud.service.agent.repository.mapper.AgentRunMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.jycloud.api.agent.entity.AgentRun">
+        <id column="id" property="id" />
+        <result column="user_id" property="userId" />
+        <result column="session_id" property="sessionId" />
+        <result column="request_id" property="requestId" />
+        <result column="agent_reply_id" property="agentReplyId" />
+        <result column="agent_id" property="agentId" />
+        <result column="agent_version_id" property="agentVersionId" />
+        <result column="model_config_id" property="modelConfigId" />
+        <result column="model_name" property="modelName" />
+        <result column="status" property="status" />
+        <result column="generate_reason" property="generateReason" />
+        <result column="input_tokens" property="inputTokens" />
+        <result column="output_tokens" property="outputTokens" />
+        <result column="duration_ms" property="durationMs" />
+        <result column="error_code" property="errorCode" />
+        <result column="error_message" property="errorMessage" />
+        <result column="started_at" property="startedAt" />
+        <result column="finished_at" property="finishedAt" />
+        <result column="tenant_id" property="tenantId" />
+        <result column="create_uid" property="createUid" />
+        <result column="create_time" property="createTime" />
+        <result column="update_uid" property="updateUid" />
+        <result column="update_time" property="updateTime" />
+        <result column="delete_flag" property="deleteFlag" />
+        <result column="delete_time" property="deleteTime" />
+        <result column="delete_uid" property="deleteUid" />
+    </resultMap>
+
+    <resultMap id="AuditBaseResultMap"
+               type="com.jycloud.api.agent.vo.AgentRunAuditPageVO">
+        <id column="id" property="id" />
+        <result column="user_id" property="userId" />
+        <result column="session_id" property="sessionId" />
+        <result column="session_title" property="sessionTitle" />
+        <result column="project_id" property="projectId" />
+        <result column="request_id" property="requestId" />
+        <result column="agent_reply_id" property="agentReplyId" />
+        <result column="agent_id" property="agentId" />
+        <result column="agent_name" property="agentName" />
+        <result column="agent_version_id" property="agentVersionId" />
+        <result column="version_no" property="versionNo" />
+        <result column="model_config_id" property="modelConfigId" />
+        <result column="model_config_name" property="modelConfigName" />
+        <result column="model_name" property="modelName" />
+        <result column="status" property="status" />
+        <result column="generate_reason" property="generateReason" />
+        <result column="input_tokens" property="inputTokens" />
+        <result column="output_tokens" property="outputTokens" />
+        <result column="total_tokens" property="totalTokens" />
+        <result column="duration_ms" property="durationMs" />
+        <result column="error_code" property="errorCode" />
+        <result column="error_message" property="errorMessage" />
+        <result column="started_at" property="startedAt" />
+        <result column="finished_at" property="finishedAt" />
+    </resultMap>
+
+    <resultMap id="AuditDetailResultMap"
+               type="com.jycloud.api.agent.vo.AgentRunAuditDetailVO"
+               extends="AuditBaseResultMap" />
+
+    <resultMap id="AuditSummaryResultMap"
+               type="com.jycloud.api.agent.vo.AgentRunAuditSummaryVO">
+        <result column="run_count" property="runCount" />
+        <result column="success_count" property="successCount" />
+        <result column="failed_count" property="failedCount" />
+        <result column="cancelled_count" property="cancelledCount" />
+        <result column="interrupted_count" property="interruptedCount" />
+        <result column="running_count" property="runningCount" />
+        <result column="input_tokens" property="inputTokens" />
+        <result column="output_tokens" property="outputTokens" />
+        <result column="total_tokens" property="totalTokens" />
+        <result column="average_duration_ms" property="averageDurationMs" />
+    </resultMap>
+
+    <resultMap id="AuditErrorMetricResultMap"
+               type="com.jycloud.api.agent.vo.AgentRunErrorMetricVO">
+        <result column="error_code" property="errorCode" />
+        <result column="error_message" property="errorMessage" />
+        <result column="run_count" property="runCount" />
+    </resultMap>
+
+    <resultMap id="AuditAgentMetricResultMap"
+               type="com.jycloud.api.agent.vo.AgentRunAgentMetricVO">
+        <result column="agent_id" property="agentId" />
+        <result column="agent_name" property="agentName" />
+        <result column="run_count" property="runCount" />
+        <result column="success_count" property="successCount" />
+        <result column="failed_count" property="failedCount" />
+        <result column="total_tokens" property="totalTokens" />
+        <result column="average_duration_ms" property="averageDurationMs" />
+    </resultMap>
+
+    <resultMap id="AuditModelMetricResultMap"
+               type="com.jycloud.api.agent.vo.AgentRunModelMetricVO">
+        <result column="model_config_id" property="modelConfigId" />
+        <result column="model_config_name" property="modelConfigName" />
+        <result column="model_name" property="modelName" />
+        <result column="run_count" property="runCount" />
+        <result column="failed_count" property="failedCount" />
+        <result column="total_tokens" property="totalTokens" />
+        <result column="average_duration_ms" property="averageDurationMs" />
+    </resultMap>
+
+    <resultMap id="AuditTrendMetricResultMap"
+               type="com.jycloud.api.agent.vo.AgentRunTrendMetricVO">
+        <result column="time_bucket" property="timeBucket" />
+        <result column="run_count" property="runCount" />
+        <result column="failed_count" property="failedCount" />
+        <result column="total_tokens" property="totalTokens" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, user_id, session_id, request_id, agent_reply_id, agent_id, agent_version_id, model_config_id, model_name, status, generate_reason, input_tokens, output_tokens, duration_ms, error_code, error_message, started_at, finished_at, tenant_id, create_uid, create_time, update_uid, update_time, delete_flag, delete_time, delete_uid
+    </sql>
+
+    <sql id="Audit_Select">
+        SELECT r.id,
+               r.user_id,
+               r.session_id,
+               s.title AS session_title,
+               s.project_id,
+               r.request_id,
+               r.agent_reply_id,
+               r.agent_id,
+               v.agent_name_snapshot AS agent_name,
+               r.agent_version_id,
+               v.version_no,
+               r.model_config_id,
+               m.config_name AS model_config_name,
+               r.model_name,
+               r.status,
+               r.generate_reason,
+               r.input_tokens,
+               r.output_tokens,
+               COALESCE(r.input_tokens, 0) + COALESCE(r.output_tokens, 0) AS total_tokens,
+               r.duration_ms,
+               r.error_code,
+               r.error_message,
+               r.started_at,
+               r.finished_at
+        FROM t_agent_run r
+        LEFT JOIN t_agent_session s
+               ON s.id = r.session_id
+              AND s.tenant_id = r.tenant_id
+        LEFT JOIN t_agent_version v
+               ON v.id = r.agent_version_id
+              AND v.tenant_id = r.tenant_id
+        LEFT JOIN t_agent_model_config m
+               ON m.id = r.model_config_id
+              AND m.tenant_id = r.tenant_id
+    </sql>
+
+    <sql id="Audit_Filters">
+        r.delete_flag = 0
+        <if test="query.status != null">
+            AND r.status = #{query.status}
+        </if>
+        <if test="query.agentId != null">
+            AND r.agent_id = #{query.agentId}
+        </if>
+        <if test="query.modelConfigId != null">
+            AND r.model_config_id = #{query.modelConfigId}
+        </if>
+        <if test="query.sessionId != null">
+            AND r.session_id = #{query.sessionId}
+        </if>
+        <if test="query.userId != null">
+            AND r.user_id = #{query.userId}
+        </if>
+        <if test="query.startTime != null">
+            AND r.started_at &gt;= #{query.startTime}
+        </if>
+        <if test="query.endTime != null">
+            AND r.started_at &lt;= #{query.endTime}
+        </if>
+        <if test="query.keyword != null and query.keyword != ''">
+            AND (
+                r.request_id LIKE CONCAT('%', #{query.keyword}, '%')
+                OR r.agent_reply_id LIKE CONCAT('%', #{query.keyword}, '%')
+                OR r.model_name LIKE CONCAT('%', #{query.keyword}, '%')
+                OR r.error_code LIKE CONCAT('%', #{query.keyword}, '%')
+                OR r.error_message LIKE CONCAT('%', #{query.keyword}, '%')
+                OR v.agent_name_snapshot LIKE CONCAT('%', #{query.keyword}, '%')
+                OR m.config_name LIKE CONCAT('%', #{query.keyword}, '%')
+            )
+        </if>
+    </sql>
+
+    <select id="selectAuditPage" resultMap="AuditBaseResultMap">
+        <include refid="Audit_Select"/>
+        WHERE <include refid="Audit_Filters"/>
+        ORDER BY r.started_at DESC, r.id DESC
+    </select>
+
+    <select id="selectAuditDetail" resultMap="AuditDetailResultMap">
+        <include refid="Audit_Select"/>
+        WHERE r.id = #{runId}
+          AND r.delete_flag = 0
+    </select>
+
+    <select id="selectAuditSummary" resultMap="AuditSummaryResultMap">
+        SELECT COUNT(1) AS run_count,
+               COALESCE(SUM(CASE WHEN r.status = 1 THEN 1 ELSE 0 END), 0) AS success_count,
+               COALESCE(SUM(CASE WHEN r.status = 2 THEN 1 ELSE 0 END), 0) AS failed_count,
+               COALESCE(SUM(CASE WHEN r.status = 3 THEN 1 ELSE 0 END), 0) AS cancelled_count,
+               COALESCE(SUM(CASE WHEN r.status = 4 THEN 1 ELSE 0 END), 0) AS interrupted_count,
+               COALESCE(SUM(CASE WHEN r.status = 0 THEN 1 ELSE 0 END), 0) AS running_count,
+               COALESCE(SUM(COALESCE(r.input_tokens, 0)), 0) AS input_tokens,
+               COALESCE(SUM(COALESCE(r.output_tokens, 0)), 0) AS output_tokens,
+               COALESCE(SUM(COALESCE(r.input_tokens, 0) + COALESCE(r.output_tokens, 0)), 0)
+                   AS total_tokens,
+               CAST(COALESCE(ROUND(AVG(r.duration_ms)), 0) AS SIGNED)
+                   AS average_duration_ms
+        FROM t_agent_run r
+        LEFT JOIN t_agent_version v
+               ON v.id = r.agent_version_id
+              AND v.tenant_id = r.tenant_id
+        LEFT JOIN t_agent_model_config m
+               ON m.id = r.model_config_id
+              AND m.tenant_id = r.tenant_id
+        WHERE <include refid="Audit_Filters"/>
+    </select>
+
+    <select id="selectAuditErrorMetrics" resultMap="AuditErrorMetricResultMap">
+        SELECT COALESCE(r.error_code, 'RUN_FAILED') AS error_code,
+               MAX(r.error_message) AS error_message,
+               COUNT(1) AS run_count
+        FROM t_agent_run r
+        LEFT JOIN t_agent_version v
+               ON v.id = r.agent_version_id
+              AND v.tenant_id = r.tenant_id
+        LEFT JOIN t_agent_model_config m
+               ON m.id = r.model_config_id
+              AND m.tenant_id = r.tenant_id
+        WHERE <include refid="Audit_Filters"/>
+          AND r.status IN (2, 4)
+        GROUP BY COALESCE(r.error_code, 'RUN_FAILED')
+        ORDER BY run_count DESC
+        LIMIT 10
+    </select>
+
+    <select id="selectAuditAgentMetrics" resultMap="AuditAgentMetricResultMap">
+        SELECT r.agent_id,
+               COALESCE(MAX(v.agent_name_snapshot), CONCAT('Agent ', r.agent_id))
+                   AS agent_name,
+               COUNT(1) AS run_count,
+               COALESCE(SUM(CASE WHEN r.status = 1 THEN 1 ELSE 0 END), 0)
+                   AS success_count,
+               COALESCE(SUM(CASE WHEN r.status IN (2, 4) THEN 1 ELSE 0 END), 0)
+                   AS failed_count,
+               COALESCE(SUM(COALESCE(r.input_tokens, 0) + COALESCE(r.output_tokens, 0)), 0)
+                   AS total_tokens,
+               CAST(COALESCE(ROUND(AVG(r.duration_ms)), 0) AS SIGNED)
+                   AS average_duration_ms
+        FROM t_agent_run r
+        LEFT JOIN t_agent_version v
+               ON v.id = r.agent_version_id
+              AND v.tenant_id = r.tenant_id
+        LEFT JOIN t_agent_model_config m
+               ON m.id = r.model_config_id
+              AND m.tenant_id = r.tenant_id
+        WHERE <include refid="Audit_Filters"/>
+        GROUP BY r.agent_id
+        ORDER BY run_count DESC
+        LIMIT 10
+    </select>
+
+    <select id="selectAuditModelMetrics" resultMap="AuditModelMetricResultMap">
+        SELECT r.model_config_id,
+               MAX(m.config_name) AS model_config_name,
+               r.model_name,
+               COUNT(1) AS run_count,
+               COALESCE(SUM(CASE WHEN r.status IN (2, 4) THEN 1 ELSE 0 END), 0)
+                   AS failed_count,
+               COALESCE(SUM(COALESCE(r.input_tokens, 0) + COALESCE(r.output_tokens, 0)), 0)
+                   AS total_tokens,
+               CAST(COALESCE(ROUND(AVG(r.duration_ms)), 0) AS SIGNED)
+                   AS average_duration_ms
+        FROM t_agent_run r
+        LEFT JOIN t_agent_version v
+               ON v.id = r.agent_version_id
+              AND v.tenant_id = r.tenant_id
+        LEFT JOIN t_agent_model_config m
+               ON m.id = r.model_config_id
+              AND m.tenant_id = r.tenant_id
+        WHERE <include refid="Audit_Filters"/>
+        GROUP BY r.model_config_id, r.model_name
+        ORDER BY run_count DESC
+        LIMIT 10
+    </select>
+
+    <select id="selectAuditTrendMetrics" resultMap="AuditTrendMetricResultMap">
+        SELECT
+        <choose>
+            <when test="query.granularity == 'hour'">
+                DATE_FORMAT(r.started_at, '%Y-%m-%d %H:00') AS time_bucket,
+            </when>
+            <otherwise>
+                DATE_FORMAT(r.started_at, '%Y-%m-%d') AS time_bucket,
+            </otherwise>
+        </choose>
+               COUNT(1) AS run_count,
+               COALESCE(SUM(CASE WHEN r.status IN (2, 4) THEN 1 ELSE 0 END), 0)
+                   AS failed_count,
+               COALESCE(SUM(COALESCE(r.input_tokens, 0) + COALESCE(r.output_tokens, 0)), 0)
+                   AS total_tokens
+        FROM t_agent_run r
+        LEFT JOIN t_agent_version v
+               ON v.id = r.agent_version_id
+              AND v.tenant_id = r.tenant_id
+        LEFT JOIN t_agent_model_config m
+               ON m.id = r.model_config_id
+              AND m.tenant_id = r.tenant_id
+        WHERE <include refid="Audit_Filters"/>
+        GROUP BY time_bucket
+        ORDER BY time_bucket ASC
+    </select>
+
+</mapper>

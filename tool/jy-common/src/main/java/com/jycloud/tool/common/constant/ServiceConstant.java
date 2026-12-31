@@ -71,6 +71,11 @@ public interface ServiceConstant {
     String MCP_NAME = APPLICATION_NAME_PREFIX + "mcp";
 
     /**
+     * 企业 Agent 平台
+     */
+    String AGENT_NAME = APPLICATION_NAME_PREFIX + "agent";
+
+    /**
      * 采集平台
      */
     String GATHER_NAME = APPLICATION_NAME_PREFIX + "gather";

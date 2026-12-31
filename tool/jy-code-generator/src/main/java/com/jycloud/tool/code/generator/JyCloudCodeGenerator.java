@@ -15,7 +15,7 @@ public class JyCloudCodeGenerator {
         // ================= 1. 基础配置 =================
         String url = "jdbc:mysql://120.27.143.176:3306/jy_cloud?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai";
         String username = "root";
-        String password = "Passw0rd@123!!";
+        String password = System.getenv("DB_PASSWORD");
 
         String rootPath = System.getProperty("user.dir");
         if (rootPath.endsWith("jy-code-generator")) {
@@ -23,7 +23,7 @@ public class JyCloudCodeGenerator {
         }
         String projectRoot = rootPath;
 
-        String bizModule = "user";
+        String bizModule = "agent";
         String tablePrefix = "t_";
 
         // ---------- 模块源码根路径 ----------

@@ -22,6 +22,6 @@ public class UserDataPermissionDTO {
     private Long userId;
 
     @NotBlank(message = "{required}")
-    @Schema(description = "数据权限范围: all(全部)、dept(部门)、myself(自己)")
+    @Schema(description = "数据权限范围：SELF=本人，DEPT=本部门，DEPT_AND_CHILD=本部门及下级，ALL_TENANT=全租户")
     private String dataScope;
 }

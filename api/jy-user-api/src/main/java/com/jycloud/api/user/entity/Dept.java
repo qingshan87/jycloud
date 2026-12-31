@@ -11,12 +11,10 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * <p>
- * 部门表
- * </p>
+ * 用户中心部门主数据。
  *
- * @author jycloud
- * @since 2026-07-24
+ * <p>部门树由 parent_id 维护，dept_id 是所有业务系统和历史单据使用的稳定标识；
+ * version 用于部门编辑、移动和停用时的乐观锁控制。</p>
  */
 @Getter
 @Setter
@@ -50,4 +48,8 @@ public class Dept extends TenantEntity {
     @Schema(description = "状态 0锁定 1有效")
     @TableField("status")
     private Integer status;
+
+    @Schema(description = "乐观锁版本号")
+    @TableField("version")
+    private Integer version;
 }

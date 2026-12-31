@@ -3,6 +3,8 @@ package com.jycloud.web.ucenter.controller;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.jycloud.api.log.annotation.Log;
 import com.jycloud.api.user.dto.PasswordDTO;
+import com.jycloud.api.user.dto.UserBatchIdsDTO;
+import com.jycloud.api.user.dto.UserBatchStatusDTO;
 import com.jycloud.api.user.dto.UserDTO;
 import com.jycloud.api.user.dto.UserQueryDTO;
 import com.jycloud.api.user.entity.User;
@@ -17,7 +19,6 @@ import com.jycloud.tool.common.context.UserContext;
 import com.jycloud.tool.common.util.DtoEntityUtil;
 import com.jycloud.tool.permission.annotation.RequirePermission;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -91,14 +92,29 @@ public class UserController {
         return ServerResponse.successData(vo);
     }
 
-    @Operation(summary = "重置密码", description = PERM_PREFIX + "resetPassword")
-    @Log("重置用户密码")
-    @Parameter(name = "userIds", description = "用户ID集合，多个用英文逗号分隔", required = true)
-    @PostMapping("/password/reset")
+    @Operation(summary = "批量启用或停用用户", description = PERM_PREFIX + "update")
+    @Log("批量更新用户状态")
+    @PostMapping("/batch/status")
+    @RequirePermission(PERM_PREFIX + "update")
+    public ServerResponse<Integer> batchUpdateStatus(@Validated @RequestBody UserBatchStatusDTO dto) {
+        return ServerResponse.successData(
+                userService.batchUpdateStatus(dto.getUserIds(), dto.getStatus()));
+    }
+
+    @Operation(summary = "批量重置用户密码", description = PERM_PREFIX + "resetPassword")
+    @Log("批量重置用户密码")
+    @PostMapping("/batch/reset-password")
     @RequirePermission(PERM_PREFIX + "resetPassword")
-    public ServerResponse resetPassword(@RequestParam("userIds") List<Long> userIds) {
-        userService.resetPassword(userIds);
-        return ServerResponse.successMsg("重置密码成功");
+    public ServerResponse<Integer> batchResetPassword(@Validated @RequestBody UserBatchIdsDTO dto) {
+        return ServerResponse.successData(userService.resetPassword(dto.getUserIds()));
+    }
+
+    @Operation(summary = "批量删除用户", description = PERM_PREFIX + "delete")
+    @Log("批量删除用户")
+    @PostMapping("/batch/delete")
+    @RequirePermission(PERM_PREFIX + "delete")
+    public ServerResponse<Integer> batchDelete(@Validated @RequestBody UserBatchIdsDTO dto) {
+        return ServerResponse.successData(userService.batchDeleteUsers(dto.getUserIds()));
     }
 
     @Operation(summary = "更新用户名", description = PERM_PREFIX + "updateUsername")

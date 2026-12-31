@@ -2,12 +2,15 @@ package com.jycloud.api.user.client;
 
 import com.jycloud.tool.common.api.ServerResponse;
 import com.jycloud.tool.common.constant.ServiceConstant;
+import com.jycloud.api.user.vo.DeptVO;
+import com.jycloud.api.user.vo.RoleVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.service.annotation.GetExchange;
 import org.springframework.web.service.annotation.HttpExchange;
 
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -36,6 +39,14 @@ public interface IUserShiroClient {
     @Operation(summary = "获取租户启用角色ID集合")
     @GetExchange("/tenant-role-ids")
     ServerResponse<Set<Long>> getTenantRoleIds(@RequestParam("tenantId") String tenantId);
+
+    @Operation(summary = "获取租户启用角色列表")
+    @GetExchange("/tenant-roles")
+    ServerResponse<List<RoleVO>> getTenantRoles(@RequestParam("tenantId") String tenantId);
+
+    @Operation(summary = "获取租户部门树")
+    @GetExchange("/tenant-depts")
+    ServerResponse<List<DeptVO>> getTenantDepts(@RequestParam("tenantId") String tenantId);
 
     @Operation(summary = "获取用户权限标识集合")
     @GetExchange("/permissions")

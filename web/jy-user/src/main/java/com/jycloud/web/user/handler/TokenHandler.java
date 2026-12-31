@@ -54,4 +54,17 @@ public class TokenHandler implements AsyncHandlerInterceptor {
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) throws Exception {
         UserContext.clear();
     }
+
+    /**
+     * 异步请求完成后清理线程上下文，防止线程池中的身份串用。
+     *
+     * @param request
+     * @param response
+     * @param handler
+     * @throws Exception
+     */
+    @Override
+    public void afterConcurrentHandlingStarted(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+        UserContext.clear();
+    }
 }

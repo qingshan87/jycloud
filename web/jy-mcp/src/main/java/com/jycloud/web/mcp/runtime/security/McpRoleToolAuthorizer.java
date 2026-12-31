@@ -3,6 +3,7 @@ package com.jycloud.web.mcp.runtime.security;
 import com.jycloud.service.mcp.config.McpProperties;
 import com.jycloud.api.mcp.entity.McpTool;
 import com.jycloud.service.mcp.event.McpPermissionChangedEvent;
+import com.jycloud.service.mcp.event.McpToolChangedEvent;
 import com.jycloud.service.mcp.service.McpRoleToolService;
 import com.jycloud.service.mcp.service.McpToolService;
 import com.jycloud.tool.common.context.LoginVal;
@@ -88,6 +89,17 @@ public class McpRoleToolAuthorizer implements McpToolAuthorizer {
         }
         String prefix = event.tenantId() + ':';
         cache.keySet().removeIf(key -> key.startsWith(prefix));
+    }
+
+    /**
+     * 工具新增、编辑、启停或删除后清除授权缓存。
+     *
+     * <p>否则工具停用期间计算出的“无权限”结果会在重新启用后继续命中缓存，
+     * 导致工具注册表已经恢复但用户仍然看不到该工具。</p>
+     */
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    public void onToolChanged(McpToolChangedEvent event) {
+        cache.clear();
     }
 
     private record CachedTools(Set<String> toolCodes, long expireAt) {

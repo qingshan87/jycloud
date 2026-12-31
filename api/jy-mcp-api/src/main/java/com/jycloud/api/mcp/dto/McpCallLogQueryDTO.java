@@ -1,5 +1,6 @@
 package com.jycloud.api.mcp.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.jycloud.tool.common.base.QueryRequest;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -31,8 +32,10 @@ public class McpCallLogQueryDTO extends QueryRequest {
     private String decision;
 
     @Schema(description = "开始时间")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private LocalDateTime startTime;
 
     @Schema(description = "结束时间")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private LocalDateTime endTime;
 }

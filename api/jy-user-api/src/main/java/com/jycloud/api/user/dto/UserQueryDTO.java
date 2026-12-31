@@ -31,4 +31,7 @@ public class UserQueryDTO  extends QueryRequest {
 
     @Schema(description = "状态 0禁用1启用")
     private String status;
+
+    @Schema(description = "用户当前主部门ID")
+    private Long deptId;
 }

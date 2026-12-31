@@ -5,15 +5,23 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.jycloud.api.user.constant.AdminRoleNameEnum;
+import com.jycloud.api.user.constant.DataScopeSubjectTypeEnum;
 import com.jycloud.api.user.dto.RoleDTO;
 import com.jycloud.api.user.dto.RoleQueryDTO;
 import com.jycloud.api.user.entity.Role;
+import com.jycloud.api.user.entity.DataScopeRule;
+import com.jycloud.api.user.entity.Tenant;
 import com.jycloud.api.user.vo.RoleVO;
 import com.jycloud.service.user.cache.PermissionVersionCache;
+import com.jycloud.service.user.cache.DataScopeVersionCache;
+import com.jycloud.service.user.cache.TenantCache;
 import com.jycloud.service.user.cache.TenantMenuCache;
 import com.jycloud.service.user.repository.mapper.RoleMapper;
+import com.jycloud.service.user.repository.mapper.DataScopeRuleMapper;
+import com.jycloud.service.user.repository.mapper.TenantMapper;
 import com.jycloud.service.user.service.RoleMenuService;
 import com.jycloud.service.user.service.RoleService;
+import com.jycloud.service.user.service.TenantService;
 import com.jycloud.tool.common.api.ResponseCode;
 import com.jycloud.tool.common.context.UserContext;
 import com.jycloud.tool.common.exception.SysException;
@@ -25,6 +33,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -42,10 +53,13 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
     private final RoleMenuService roleMenuService;
     private final TenantMenuCache tenantMenuCache;
     private final PermissionVersionCache permissionVersionCache;
+    private final DataScopeVersionCache dataScopeVersionCache;
+    private final DataScopeRuleMapper dataScopeRuleMapper;
+    private final TenantMapper tenantMapper;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean createRole(RoleDTO roleDTO) {
+    public Long createRole(RoleDTO roleDTO) {
         if (roleDTO == null || StringUtils.isBlank(roleDTO.getRoleName())) {
             throw new SysException(ResponseCode.PARAMETER_IS_INCORRECT);
         }
@@ -73,7 +87,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
 
         // 更新角色权限
         roleMenuService.setRoleMenus(role.getRoleId(), roleDTO.getMenuIds());
-        return true;
+        return role.getRoleId();
     }
 
     @Override
@@ -142,6 +156,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
 
         update(roleDTO);
         permissionVersionCache.incr(role.getTenantId());
+        dataScopeVersionCache.incr(role.getTenantId());
         return true;
     }
 
@@ -168,6 +183,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
         // 管理员角色的菜单即租户全量菜单，变更后删除租户菜单缓存
         tenantMenuCache.delTenantMenus(role.getTenantId());
         permissionVersionCache.incr(role.getTenantId());
+        dataScopeVersionCache.incr(role.getTenantId());
 
         return true;
     }
@@ -206,6 +222,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
         Long deleteUid = StringUtils.isNotBlank(currentUserId) ? Long.valueOf(currentUserId) : null;
         this.baseMapper.deleteById(roleId, deleteUid);
         permissionVersionCache.incr(role.getTenantId());
+        dataScopeVersionCache.incr(role.getTenantId());
     }
 
     @Override
@@ -213,6 +230,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
         Role role = getRoleOrThrow(roleId);
         RoleVO vo = DtoEntityUtil.trans(role, RoleVO.class);
         vo.setMenuIds(roleMenuService.listMenuIdsByRoleId(roleId));
+        fillDataScopeAndTenant(role.getTenantId(), List.of(vo));
         return vo;
     }
 
@@ -225,7 +243,9 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
         SortUtil.handlePageSortMulti(queryDTO, page, Role.ROLE_ID, SortUtil.ORDER_DESC, false);
         IPage<Role> result = this.baseMapper.selectPage(page, qw);
 
-        return result.convert(role -> DtoEntityUtil.trans(role, RoleVO.class));
+        IPage<RoleVO> voPage = result.convert(role -> DtoEntityUtil.trans(role, RoleVO.class));
+        fillDataScopeAndTenant(queryDTO.getTenantId(), voPage.getRecords());
+        return voPage;
     }
 
     @Override
@@ -267,6 +287,53 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
      */
     private boolean isReadonly(Role role) {
         return role.getReadonly() != null && role.getReadonly() == 1;
+    }
+
+    /**
+     * 批量填充角色自身的数据范围规则与租户名称，列表和详情均不重复逐行查询。
+     */
+    private void fillDataScopeAndTenant(String tenantId, List<RoleVO> roles) {
+        if (roles == null || roles.isEmpty()) {
+            return;
+        }
+        List<String> tenantIds = roles.stream().map(RoleVO::getTenantId).filter(Objects::nonNull).distinct().toList();
+        Map<String, String> tenantMap = Map.of();
+        if (!tenantIds.isEmpty()) {
+            LambdaQueryWrapper<Tenant> tenantQw = new LambdaQueryWrapper<>();
+            tenantQw.in(Tenant::getTenantId, tenantIds);
+            tenantQw.select(Tenant::getTenantId, Tenant::getTenantName);
+            tenantMap = tenantMapper.selectList(tenantQw).stream()
+                    .collect(Collectors.toMap(Tenant::getTenantId, Tenant::getTenantName));
+        }
+
+        List<Long> roleIds = roles.stream()
+                .map(RoleVO::getRoleId)
+                .filter(Objects::nonNull)
+                .toList();
+        Map<Long, DataScopeRule> ruleMap = Map.of();
+        if (StringUtils.isNotBlank(tenantId) && !roleIds.isEmpty()) {
+            ruleMap = dataScopeRuleMapper.selectList(
+                            new LambdaQueryWrapper<DataScopeRule>()
+                                    .eq(DataScopeRule::getTenantId, tenantId)
+                                    .eq(DataScopeRule::getSubjectType, DataScopeSubjectTypeEnum.ROLE.getCode())
+                                    .in(DataScopeRule::getSubjectId, roleIds))
+                    .stream()
+                    .collect(Collectors.toMap(
+                            DataScopeRule::getSubjectId,
+                            Function.identity(),
+                            (left, right) -> left));
+        }
+
+        Map<String, String> tenantNames = tenantMap;
+        Map<Long, DataScopeRule> dataScopeRules = ruleMap;
+        roles.forEach(role -> {
+            role.setTenantName(tenantNames.get(role.getTenantId()));
+            DataScopeRule rule = dataScopeRules.get(role.getRoleId());
+            if (rule != null) {
+                role.setDataScopeType(rule.getScopeType());
+                role.setDataScopeStatus(rule.getStatus());
+            }
+        });
     }
 
 
